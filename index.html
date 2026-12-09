@@ -1,0 +1,478 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="WSET L4 SAT" />
+  <title>WSET Level 4 Diploma — SAT Tasting Note Generator</title>
+<!-- ... existing code ... -->
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .sync-pill.synced {
+      background: #ecfdf3;
+      border-color: #abefc6;
+      color: #067647;
+    }
+    .sync-pill.synced .sync-dot { background: #12b76a; }
+
+    .sync-pill.syncing {
+      background: #eff8ff;
+      border-color: #b2ddff;
+      color: #175cd3;
+    }
+    .sync-pill.syncing .sync-dot { background: #2e90fa; }
+
+    .sync-pill.error {
+      background: var(--danger-soft);
+      border-color: #f3c4c0;
+      color: var(--danger);
+    }
+    .sync-pill.error .sync-dot { background: var(--danger); }
+
+    .btn {
+<!-- ... existing code ... -->
+      <div class="header-actions">
+        <span id="sync-status-pill" class="sync-pill" title="Cloud Sync Status">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text">Local Only</span>
+        </span>
+        <button type="button" id="btn-open-cloud" class="btn btn-soft">Cloud Sync</button>
+        <button type="button" id="btn-new-note" class="btn">New Note</button>
+        <button type="button" id="btn-open-reset" class="btn btn-danger-outline">Reset</button>
+      </div>
+    </div>
+<!-- ... existing code ... -->
+          <!-- Tannin Toggle Bar (for White / Rosé, or D5 Red exceptions) -->
+          <div id="tannin-toggle-bar" class="tannin-toggle-bar hidden">
+            <span id="tannin-toggle-hint">Tannin is typically omitted for White/Rosé unless skin-contact/phenolic.</span>
+            <label class="checkbox-label">
+              <input type="checkbox" id="checkbox-include-tannin" />
+              <span id="tannin-toggle-label">Include Tannin (e.g. skin-contact / phenolic)</span>
+            </label>
+          </div>
+<!-- ... existing code ... -->
+        <div class="preview-actions">
+          <button type="button" id="btn-copy-note" class="btn btn-primary">Copy Note</button>
+          <button type="button" id="btn-save-note" class="btn btn-soft">Save to Cloud</button>
+          <button type="button" id="btn-sync-now" class="btn">Sync Now</button>
+        </div>
+      </section>
+
+      <!-- Saved Notes Card -->
+      <section id="sec-saved" class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            Saved Notes <span id="saved-count" class="badge-count">0</span>
+          </h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btn-export-txt" class="btn btn-sm">Export .txt</button>
+            <button type="button" id="btn-export-json" class="btn btn-sm">Export .json</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="saved-notes-list" class="saved-list"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- CLOUD SYNC SETTINGS MODAL -->
+  <div id="cloud-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="modal-card" style="max-width: 460px;">
+      <h3 id="cloud-modal-title">Google Sheets Cloud Sync</h3>
+      <p>Connect your Google Apps Script Web App to automatically sync tasting notes across iPhone, iPad, and PC.</p>
+      <div class="field-group" style="margin-bottom: 12px;">
+        <label class="field-label" for="input-gas-url">GAS Web App URL</label>
+        <input id="input-gas-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field-group" style="margin-bottom: 16px;">
+        <label class="field-label" for="input-gas-passcode">Passcode</label>
+        <input id="input-gas-passcode" class="input" type="password" placeholder="Your secret passcode" />
+      </div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button type="button" id="btn-clear-cloud" class="btn btn-danger-outline btn-sm">Disconnect</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-cancel-cloud" class="btn">Cancel</button>
+          <button type="button" id="btn-save-cloud" class="btn btn-primary">Save &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+<!-- ... existing code ... -->
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "wset_l4_sat_notes_v3";
+      const CLOUD_CONFIG_KEY = "wset_l4_cloud_config_v1";
+<!-- ... existing code ... -->
+      // Category + Colour rules resolver
+      function getRules(cat, wt, includeTannin, excludeTannin) {
+        const hasTannin = (wt === "red" && !(cat === "fortified" && excludeTannin)) || (wt !== "red" && Boolean(includeTannin));
+<!-- ... existing code ... -->
+      function createDefaultState() {
+        return {
+          id: null,
+          category: "still",
+          wineType: "red",
+          includeTannin: false,
+          excludeTannin: false,
+          // Metadata
+<!-- ... existing code ... -->
+      function sanitizeState() {
+        const rules = getRules(state.category, state.wineType, state.includeTannin, state.excludeTannin);
+<!-- ... existing code ... -->
+      function renderDescriptorPanel(target) {
+        const rules = getRules(state.category, state.wineType, state.includeTannin, state.excludeTannin);
+<!-- ... existing code ... -->
+      function syncInputsFromState() {
+        document.querySelectorAll("[data-field]").forEach(el => {
+          const key = el.dataset.field;
+          if (key in state) {
+            el.value = state[key] || "";
+          }
+        });
+        const tanninCb = document.getElementById("checkbox-include-tannin");
+        if (tanninCb) {
+          if (state.category === "fortified" && state.wineType === "red") {
+            tanninCb.checked = Boolean(state.excludeTannin);
+          } else {
+            tanninCb.checked = Boolean(state.includeTannin);
+          }
+        }
+      }
+
+      function renderAll() {
+        const rules = getRules(state.category, state.wineType, state.includeTannin, state.excludeTannin);
+        const catLabel = CATEGORY_LABELS[state.category];
+<!-- ... existing code ... -->
+        // Tannin visibility (White/Rosé optional include; D5 Red optional exclude e.g. Rutherglen Muscat)
+        const isD5Red = state.category === "fortified" && state.wineType === "red";
+        const showToggleBar = state.wineType !== "red" || isD5Red;
+        document.getElementById("tannin-toggle-bar").classList.toggle("hidden", !showToggleBar);
+        document.getElementById("tannin-panel").classList.toggle("hidden", !rules.hasTannin);
+
+        const hintEl = document.getElementById("tannin-toggle-hint");
+        const labelEl = document.getElementById("tannin-toggle-label");
+        if (isD5Red) {
+          hintEl.textContent = "Some red fortified wines (e.g. Rutherglen Muscat) have no assessable tannin.";
+          labelEl.textContent = "Exclude Tannin (non-tannic red fortified)";
+        } else {
+          hintEl.textContent = "Tannin is typically omitted for White/Rosé unless skin-contact/phenolic.";
+          labelEl.textContent = "Include Tannin (e.g. skin-contact / phenolic)";
+        }
+<!-- ... existing code ... -->
+      function generateNote(s, fmt) {
+        const rules = getRules(s.category, s.wineType, s.includeTannin, s.excludeTannin);
+        const catLabel = CATEGORY_LABELS[s.category];
+<!-- ... existing code ... -->
+      // =========================================================================
+      // 5. LOCALSTORAGE, CLOUD SYNC (GAS), EXPORT & TOAST
+      // =========================================================================
+      function getCloudConfig() {
+        try {
+          const cfg = JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || "null");
+          if (cfg && cfg.url && cfg.passcode) return cfg;
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setCloudConfig(url, passcode) {
+        if (!url || !passcode) {
+          localStorage.removeItem(CLOUD_CONFIG_KEY);
+        } else {
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ url: url.trim(), passcode: passcode.trim() }));
+        }
+        updateCloudUI();
+      }
+
+      function setSyncStatus(mode, text) {
+        const pill = document.getElementById("sync-status-pill");
+        const txt = document.getElementById("sync-status-text");
+        if (!pill || !txt) return;
+        pill.className = "sync-pill" + (mode ? " " + mode : "");
+        txt.textContent = text;
+      }
+
+      function updateCloudUI() {
+        const cfg = getCloudConfig();
+        const saveBtn = document.getElementById("btn-save-note");
+        const syncBtn = document.getElementById("btn-sync-now");
+        if (cfg) {
+          if (saveBtn) saveBtn.textContent = "Save to Cloud";
+          if (syncBtn) syncBtn.classList.remove("hidden");
+        } else {
+          if (saveBtn) saveBtn.textContent = "Save Locally";
+          if (syncBtn) syncBtn.classList.add("hidden");
+          setSyncStatus("", "Local Only");
+        }
+      }
+
+      function buildCloudRecord(s) {
+        const rules = getRules(s.category, s.wineType, s.includeTannin, s.excludeTannin);
+        const tanninStr = rules.hasTannin
+          ? [s.tanninLevel, joinItems(s.tanninNature, s.tanninCustomText)].filter(Boolean).join(" / ")
+          : "";
+        return {
+          id: s.id,
+          updatedAt: s.savedAt || new Date().toISOString(),
+          category: CATEGORY_LABELS[s.category] || s.category,
+          wineName: [s.wineName || "Untitled Wine", s.vintage].filter(Boolean).join(" "),
+          colourType: COLOUR_LABELS[s.wineType] || s.wineType,
+          colour: [s.appIntensity, s.colour].filter(Boolean).join(" "),
+          sweetness: s.sweetness || "",
+          acidity: s.acidity || "",
+          tannin: tanninStr,
+          alcohol: s.alcohol || "",
+          body: s.body || "",
+          quality: s.quality || "",
+          readiness: s.readiness || "",
+          fullNote: generateNote(s, "structured"),
+          stateJson: JSON.stringify(s)
+        };
+      }
+
+      async function syncFromCloud(silent) {
+        const cfg = getCloudConfig();
+        if (!cfg) {
+          updateCloudUI();
+          return;
+        }
+        setSyncStatus("syncing", "Syncing...");
+        try {
+          const reqUrl = cfg.url + "?action=list&passcode=" + encodeURIComponent(cfg.passcode);
+          const res = await fetch(reqUrl, { method: "GET" });
+          const data = await res.json();
+          if (data.status !== "ok" || !Array.isArray(data.records)) {
+            throw new Error(data.message || "Sync failed");
+          }
+
+          const cloudNotes = [];
+          data.records.forEach(rec => {
+            if (rec.stateJson) {
+              try {
+                const parsed = JSON.parse(rec.stateJson);
+                parsed.id = rec.id;
+                parsed.savedAt = rec.updatedAt;
+                cloudNotes.push(parsed);
+              } catch (e) {
+                // ignore malformed row
+              }
+            }
+          });
+
+          setSavedNotes(cloudNotes);
+          setSyncStatus("synced", "Synced (" + cloudNotes.length + ")");
+          if (!silent) showToast("Synced " + cloudNotes.length + " note(s) from Google Sheets");
+        } catch (err) {
+          setSyncStatus("error", "Sync Error");
+          if (!silent) showToast("Cloud sync error: " + err.message);
+        }
+      }
+
+      function getSavedNotes() {
+<!-- ... existing code ... -->
+      async function saveCurrentNote() {
+        const notes = getSavedNotes();
+        const copy = JSON.parse(JSON.stringify(state));
+        const now = new Date().toISOString();
+        if (!copy.id) {
+          copy.id = "note_" + Date.now();
+          state.id = copy.id;
+          notes.unshift(copy);
+        } else {
+          const idx = notes.findIndex(n => n.id === copy.id);
+          if (idx > -1) notes[idx] = copy;
+          else notes.unshift(copy);
+        }
+        copy.savedAt = now;
+        setSavedNotes(notes);
+
+        const cfg = getCloudConfig();
+        if (!cfg) {
+          showToast("Saved locally");
+          return;
+        }
+
+        setSyncStatus("syncing", "Saving...");
+        try {
+          const res = await fetch(cfg.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              passcode: cfg.passcode,
+              action: "save",
+              record: buildCloudRecord(copy)
+            })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message || "Save failed");
+          setSyncStatus("synced", "Synced (" + notes.length + ")");
+          showToast("Saved to Google Sheets");
+        } catch (err) {
+          setSyncStatus("error", "Save Error");
+          showToast("Saved locally, but cloud sync failed: " + err.message);
+        }
+      }
+
+      async function deleteNoteById(id) {
+        const remaining = getSavedNotes().filter(n => n.id !== id);
+        setSavedNotes(remaining);
+        if (state.id === id) state.id = null;
+
+        const cfg = getCloudConfig();
+        if (!cfg) {
+          showToast("Deleted local note");
+          return;
+        }
+
+        setSyncStatus("syncing", "Deleting...");
+        try {
+          const res = await fetch(cfg.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              passcode: cfg.passcode,
+              action: "delete",
+              id: id
+            })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message || "Delete failed");
+          setSyncStatus("synced", "Synced (" + remaining.length + ")");
+          showToast("Deleted from Google Sheets");
+        } catch (err) {
+          setSyncStatus("error", "Delete Error");
+          showToast("Deleted locally, but cloud delete failed: " + err.message);
+        }
+      }
+<!-- ... existing code ... -->
+        // Wine Colour Type switcher
+        document.getElementById("colour-type-switcher").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-wine-type]");
+          if (!btn) return;
+          const nextType = btn.dataset.wineType;
+          if (state.wineType === nextType) return;
+          state.wineType = nextType;
+          state.includeTannin = false;
+          state.excludeTannin = false;
+          sanitizeState();
+          renderAll();
+          showToast("Wine colour set to " + COLOUR_LABELS[nextType]);
+        });
+
+        // Optional Tannin checkbox (White/Rosé include OR D5 Red exclude)
+        document.getElementById("checkbox-include-tannin").addEventListener("change", (e) => {
+          if (state.category === "fortified" && state.wineType === "red") {
+            state.excludeTannin = e.target.checked;
+          } else {
+            state.includeTannin = e.target.checked;
+          }
+          sanitizeState();
+          renderAll();
+        });
+<!-- ... existing code ... -->
+        // Copy, Save & Sync Note
+        document.getElementById("btn-copy-note").addEventListener("click", copyNoteToClipboard);
+        document.getElementById("btn-save-note").addEventListener("click", saveCurrentNote);
+        document.getElementById("btn-sync-now").addEventListener("click", () => syncFromCloud(false));
+
+        // New Note button
+        document.getElementById("btn-new-note").addEventListener("click", () => {
+          const keepCat = state.category;
+          const keepType = state.wineType;
+          state = createDefaultState();
+          state.category = keepCat;
+          state.wineType = keepType;
+          renderAll();
+          showToast("Started new tasting note");
+        });
+
+        // Cloud Sync Settings Modal
+        const cloudModal = document.getElementById("cloud-modal");
+        document.getElementById("btn-open-cloud").addEventListener("click", () => {
+          const cfg = getCloudConfig();
+          document.getElementById("input-gas-url").value = cfg ? cfg.url : "";
+          document.getElementById("input-gas-passcode").value = cfg ? cfg.passcode : "";
+          cloudModal.classList.remove("hidden");
+        });
+        document.getElementById("btn-cancel-cloud").addEventListener("click", () => {
+          cloudModal.classList.add("hidden");
+        });
+        document.getElementById("btn-clear-cloud").addEventListener("click", () => {
+          setCloudConfig("", "");
+          cloudModal.classList.add("hidden");
+          showToast("Disconnected Cloud Sync (Local Only)");
+        });
+        document.getElementById("btn-save-cloud").addEventListener("click", () => {
+          const url = document.getElementById("input-gas-url").value.trim();
+          const passcode = document.getElementById("input-gas-passcode").value.trim();
+          if (!url || !passcode) {
+            showToast("Please enter both GAS Web App URL and Passcode");
+            return;
+          }
+          setCloudConfig(url, passcode);
+          cloudModal.classList.add("hidden");
+          syncFromCloud(false);
+        });
+
+        // Saved Notes Load / Delete delegation
+        document.getElementById("saved-notes-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          const id = btn.dataset.noteId;
+          const action = btn.dataset.action;
+
+          if (action === "load") {
+            const found = getSavedNotes().find(n => n.id === id);
+            if (!found) return;
+            state = Object.assign(createDefaultState(), JSON.parse(JSON.stringify(found)));
+            sanitizeState();
+            renderAll();
+            showToast("Loaded saved note");
+          } else if (action === "delete") {
+            deleteNoteById(id);
+          }
+        });
+<!-- ... existing code ... -->
+        // Initial render & auto-sync
+        renderAll();
+        renderSavedNotes();
+        updateCloudUI();
+        if (getCloudConfig()) {
+          syncFromCloud(true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
