@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="WSET L4 SAT" />
-  <title>WSET Level 4 Diploma SAT — Tasting Note Builder</title>
+  <title>WSET Level 4 Diploma SAT — Study &amp; Comparison Edition</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -18,7 +18,6 @@
       --primary: #5b2147;
       --primary-soft: #f6edf3;
       --primary-hover: #471837;
-      --accent: #2563eb;
       --success: #067647;
       --success-soft: #ecfdf3;
       --danger: #b42318;
@@ -48,26 +47,10 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      color: var(--primary);
-      letter-spacing: -0.01em;
-    }
-    .brand span {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: -0.01em; }
+    .brand span { font-size: 11px; color: var(--text-muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .sync-pill {
       display: inline-flex;
       align-items: center;
@@ -80,12 +63,7 @@
       background: var(--surface);
       color: var(--text-muted);
     }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #9ca3af;
-    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
     .sync-pill.synced { background: var(--success-soft); border-color: #abefc6; color: var(--success); }
     .sync-pill.synced .sync-dot { background: #12b76a; }
     .sync-pill.syncing { background: #eff8ff; border-color: #b2ddff; color: #175cd3; }
@@ -106,11 +84,7 @@
       transition: all 0.15s ease;
     }
     .btn:hover { background: var(--surface-alt); }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-danger { color: var(--danger); border-color: #fecdca; background: var(--danger-soft); }
@@ -124,9 +98,7 @@
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -146,18 +118,15 @@
       border-bottom: 1px solid var(--surface-alt);
       padding-bottom: 8px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 5px;
@@ -176,11 +145,7 @@
     }
     textarea { min-height: 62px; resize: vertical; }
 
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .seg-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -191,17 +156,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .seg-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
+    .seg-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .chip {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -212,19 +168,8 @@
       cursor: pointer;
       user-select: none;
     }
-    .chip.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .tab-bar {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
+    .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     .tab-btn {
       border: none;
       background: transparent;
@@ -235,10 +180,7 @@
       cursor: pointer;
       border-radius: 6px;
     }
-    .tab-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
     .hint {
       font-size: 12px;
       color: var(--text-muted);
@@ -249,16 +191,13 @@
     }
     .hidden { display: none !important; }
 
-    .preview-sticky {
-      position: sticky;
-      top: 72px;
-    }
+    .preview-sticky { position: sticky; top: 72px; }
     .preview-box {
       background: #fafbfc;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px;
-      font-size: 13.5px;
+      font-size: 13px;
       white-space: pre-wrap;
       min-height: 240px;
       max-height: 55vh;
@@ -276,8 +215,8 @@
       gap: 8px;
       background: var(--surface);
     }
-    .note-meta { font-size: 12px; color: var(--text-muted); }
-    .note-name { font-weight: 700; font-size: 14px; }
+    .note-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .note-name { font-weight: 700; font-size: 13.5px; }
 
     .modal-backdrop {
       position: fixed;
@@ -298,19 +237,14 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     }
     .modal h3 { margin: 0 0 8px 0; color: var(--primary); }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>WSET Level 4 Diploma SAT</h1>
-      <span>Systematic Approach to Tasting — D3 Still / D4 Sparkling / D5 Fortified</span>
+      <span>D3 Still / D4 Sparkling / D5 Fortified — Study &amp; Comparison</span>
     </div>
     <div class="header-actions">
       <div id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-status-text">Local Only</span></div>
@@ -322,43 +256,73 @@
 
   <main class="layout">
     <section id="editor-col">
-      <!-- Category & Metadata -->
+      <!-- Category & Study Metadata -->
       <div class="card">
-        <div class="card-title">Wine Category &amp; Metadata</div>
-        <div class="field">
-          <label>Category</label>
-          <div class="seg-group" id="cat-group">
-            <button type="button" class="seg-btn active" data-cat="still">Still (D3)</button>
-            <button type="button" class="seg-btn" data-cat="sparkling">Sparkling (D4)</button>
-            <button type="button" class="seg-btn" data-cat="fortified">Fortified (D5)</button>
+        <div class="card-title">Wine Category &amp; Origin / Study Metadata</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Category</label>
+            <div class="seg-group" id="cat-group">
+              <button type="button" class="seg-btn active" data-cat="still">Still (D3)</button>
+              <button type="button" class="seg-btn" data-cat="sparkling">Sparkling (D4)</button>
+              <button type="button" class="seg-btn" data-cat="fortified">Fortified (D5)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Wine Colour Type</label>
+            <div class="seg-group" id="type-group">
+              <button type="button" class="seg-btn" data-wtype="white">White</button>
+              <button type="button" class="seg-btn" data-wtype="rose">Rosé</button>
+              <button type="button" class="seg-btn active" data-wtype="red">Red</button>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label>Wine Colour Type</label>
-          <div class="seg-group" id="type-group">
-            <button type="button" class="seg-btn" data-wtype="white">White</button>
-            <button type="button" class="seg-btn" data-wtype="rose">Rosé</button>
-            <button type="button" class="seg-btn active" data-wtype="red">Red</button>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Country (生産国)</label>
+            <input type="text" data-field="country" list="list-countries" placeholder="e.g. France" />
+          </div>
+          <div class="field">
+            <label>Region (地域)</label>
+            <input type="text" data-field="region" placeholder="e.g. Burgundy / Bordeaux" />
           </div>
         </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Sub-region (サブリージョン)</label>
+            <input type="text" data-field="subRegion" placeholder="e.g. Côte de Nuits / Haut-Médoc" />
+          </div>
+          <div class="field">
+            <label>Appellation / AOC</label>
+            <input type="text" data-field="appellation" placeholder="e.g. Gevrey-Chambertin AC" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Grape Variety (ブドウ品種)</label>
+            <input type="text" data-field="grapeVariety" list="list-grapes" placeholder="e.g. Pinot Noir" />
+          </div>
+          <div class="field">
+            <label>Vintage (ビンテージ)</label>
+            <input type="text" data-field="vintage" placeholder="e.g. 2020 / NV" />
+          </div>
+          <div class="field">
+            <label>Producer (生産者)</label>
+            <input type="text" data-field="producer" placeholder="e.g. Armand Rousseau" />
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="field">
             <label>Wine Name / Sample ID</label>
-            <input type="text" data-field="wineName" placeholder="e.g. Flight 1 Wine 1 / Barolo 2019" />
+            <input type="text" data-field="wineName" placeholder="e.g. Flight 1 Wine 1 / Cuvée Name" />
           </div>
           <div class="field">
-            <label>Date</label>
+            <label>Tasting Date</label>
             <input type="date" data-field="date" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Region / Appellation (Optional)</label>
-            <input type="text" data-field="region" placeholder="e.g. Côte-Rôtie AC" />
-          </div>
-          <div class="field">
-            <label>Producer / Vintage (Optional)</label>
-            <input type="text" data-field="producer" placeholder="e.g. Guigal 2018" />
           </div>
         </div>
       </div>
@@ -427,7 +391,6 @@
           <div class="seg-group" data-single="acidity"></div>
         </div>
 
-        <!-- Tannin toggle bar for White/Rosé or D5 Red -->
         <div id="tannin-toggle-bar" class="hint hidden">
           <span id="tannin-toggle-hint"></span>
           <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;text-transform:none;cursor:pointer;">
@@ -455,7 +418,6 @@
           <div class="seg-group" data-single="body"></div>
         </div>
 
-        <!-- Sparkling Mousse -->
         <div id="mousse-panel" class="hidden">
           <div class="field">
             <label>Mousse (Sparkling D4)</label>
@@ -500,7 +462,7 @@
         <div class="field">
           <label>BLIC Justification (Balance, Length, Intensity, Complexity)</label>
           <div class="chip-wrap" data-multi="blic"></div>
-          <textarea data-field="blicFree" placeholder="Explain WHY (e.g. high acidity balances ripe fruit and fine-grained tannins; long complex finish)..." style="margin-top:8px;"></textarea>
+          <textarea data-field="blicFree" placeholder="Explain WHY..." style="margin-top:8px;"></textarea>
         </div>
         <div class="field">
           <label>Level of Readiness / Bottle Ageing</label>
@@ -544,6 +506,55 @@
       </div>
     </aside>
   </main>
+
+  <!-- Autocomplete Datalists -->
+  <datalist id="list-countries">
+    <option value="France"></option>
+    <option value="Italy"></option>
+    <option value="Spain"></option>
+    <option value="Germany"></option>
+    <option value="Austria"></option>
+    <option value="Portugal"></option>
+    <option value="USA"></option>
+    <option value="Australia"></option>
+    <option value="New Zealand"></option>
+    <option value="Chile"></option>
+    <option value="Argentina"></option>
+    <option value="South Africa"></option>
+    <option value="Japan"></option>
+    <option value="Hungary"></option>
+    <option value="Greece"></option>
+    <option value="England"></option>
+  </datalist>
+  <datalist id="list-grapes">
+    <option value="Chardonnay"></option>
+    <option value="Sauvignon Blanc"></option>
+    <option value="Riesling"></option>
+    <option value="Chenin Blanc"></option>
+    <option value="Pinot Grigio / Pinot Gris"></option>
+    <option value="Gewürztraminer"></option>
+    <option value="Viognier"></option>
+    <option value="Sémillon"></option>
+    <option value="Albariño"></option>
+    <option value="Grüner Veltliner"></option>
+    <option value="Koshu"></option>
+    <option value="Pinot Noir"></option>
+    <option value="Cabernet Sauvignon"></option>
+    <option value="Merlot"></option>
+    <option value="Syrah / Shiraz"></option>
+    <option value="Grenache / Garnacha"></option>
+    <option value="Nebbiolo"></option>
+    <option value="Sangiovese"></option>
+    <option value="Tempranillo"></option>
+    <option value="Malbec"></option>
+    <option value="Cabernet Franc"></option>
+    <option value="Gamay"></option>
+    <option value="Zinfandel / Primitivo"></option>
+    <option value="Muscat Bailey A"></option>
+    <option value="Palomino"></option>
+    <option value="Pedro Ximénez"></option>
+    <option value="Touriga Nacional"></option>
+  </datalist>
 
   <!-- Cloud Sync Modal -->
   <div id="sync-modal" class="modal-backdrop hidden">
@@ -693,10 +704,15 @@
           wineType: "red",
           includeTannin: false,
           excludeTannin: false,
+          country: "",
+          region: "",
+          subRegion: "",
+          appellation: "",
+          grapeVariety: "",
+          vintage: "",
+          producer: "",
           wineName: "",
           date: new Date().toISOString().slice(0, 10),
-          region: "",
-          producer: "",
           clarity: "clear",
           appIntensity: "medium",
           colour: "ruby",
@@ -822,8 +838,14 @@
 
       function generateNote(s, fmt) {
         const r = getRules(s.category, s.wineType, s.includeTannin, s.excludeTannin);
-        const title = [s.wineName || "Untitled Wine", s.region, s.producer].filter(Boolean).join(" | ");
+        const title = s.wineName || s.appellation || "Untitled Wine";
         const header = `${title} [${CATEGORY_LABELS[s.category]} - ${s.wineType.toUpperCase()}] (${s.date || ""})`;
+        const originLine = [s.country, s.region, s.subRegion, s.appellation].filter(Boolean).join(" > ");
+        const specParts = [
+          s.grapeVariety ? `Grape: ${s.grapeVariety}` : "",
+          s.vintage ? `Vintage: ${s.vintage}` : "",
+          s.producer ? `Producer: ${s.producer}` : ""
+        ].filter(Boolean).join(" | ");
 
         const appObsAll = [...s.appObs, s.appObsFree.trim()].filter(Boolean).join(", ");
         const noseAll = [...s.noseChips, s.noseFree.trim()].filter(Boolean).join(", ") || "(none selected)";
@@ -839,7 +861,10 @@
           : null;
 
         if (fmt === "prose") {
-          const lines = [header, ""];
+          const lines = [header];
+          if (originLine) lines.push(`Origin: ${originLine}`);
+          if (specParts) lines.push(specParts);
+          lines.push("");
           lines.push(`Appearance: The wine is ${s.clarity} and ${s.appIntensity} ${s.colour}${appObsAll ? " with " + appObsAll : ""}.`);
           lines.push(`Nose: The nose is ${s.condition} with ${s.noseIntensity} intensity, showing aromas of ${noseAll}. The wine is ${s.development}.`);
           let pal = `Palate: On the palate it is ${s.sweetness} with ${s.acidity} acidity`;
@@ -854,6 +879,8 @@
 
         const out = [
           header,
+          originLine ? `Origin: ${originLine}` : null,
+          specParts || null,
           "--------------------------------------------------",
           "APPEARANCE",
           `• Clarity / Intensity / Colour: ${s.clarity}, ${s.appIntensity} ${s.colour}`,
@@ -951,18 +978,24 @@
           list.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">No saved notes yet.</div>`;
           return;
         }
-        list.innerHTML = savedNotes.map(n => `
-          <div class="note-item">
-            <div>
-              <div class="note-name">${escapeHtml(n.wineName || "Untitled Wine")}</div>
-              <div class="note-meta">${escapeHtml(n.date || "")} · ${escapeHtml(CATEGORY_LABELS[n.category] || n.category)} · ${escapeHtml(n.quality || "")}</div>
+        list.innerHTML = savedNotes.map(n => {
+          const title = n.wineName || n.appellation || "Untitled Wine";
+          const origin = [n.country, n.region, n.subRegion, n.appellation].filter(Boolean).join(" > ");
+          const sub = [n.grapeVariety, n.vintage, n.quality].filter(Boolean).join(" · ");
+          return `
+            <div class="note-item">
+              <div>
+                <div class="note-name">${escapeHtml(title)}</div>
+                ${origin ? `<div class="note-meta">${escapeHtml(origin)}</div>` : ""}
+                <div class="note-meta">${escapeHtml(n.date || "")}${sub ? " · " + escapeHtml(sub) : ""}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" data-load-id="${escapeHtml(n.id)}">Load</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del-id="${escapeHtml(n.id)}">Del</button>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm" data-load-id="${escapeHtml(n.id)}">Load</button>
-              <button type="button" class="btn btn-sm btn-danger" data-del-id="${escapeHtml(n.id)}">Del</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       function setSyncStatus(mode, text) {
