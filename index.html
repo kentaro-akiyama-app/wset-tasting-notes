@@ -85,8 +85,11 @@
       transition: all 0.15s ease;
     }
     .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: #175cd3; border-color: #175cd3; color: #fff; }
+    .btn-accent:hover { background: #1849a9; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-danger { color: var(--danger); border-color: #fecdca; background: var(--danger-soft); }
 
@@ -257,6 +260,19 @@
       border-radius: 7px;
       margin-bottom: 10px;
     }
+    .scan-banner {
+      background: #eff8ff;
+      border: 1px solid #b2ddff;
+      color: #175cd3;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
     .hidden { display: none !important; }
 
     .preview-sticky { position: sticky; top: 72px; }
@@ -299,7 +315,7 @@
     .modal {
       background: var(--surface);
       border-radius: 12px;
-      max-width: 480px;
+      max-width: 500px;
       width: 100%;
       max-height: 90vh;
       display: flex;
@@ -326,9 +342,7 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    .history-search-row {
-      margin-bottom: 8px;
-    }
+    .history-search-row { margin-bottom: 8px; }
     @media (max-width: 640px) { .history-filters { grid-template-columns: 1fr; } }
     .badge {
       display: inline-block;
@@ -340,6 +354,23 @@
       color: var(--primary);
       margin-right: 4px;
     }
+    .scan-preview-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafbfc;
+      margin-top: 8px;
+    }
+    .scan-status {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+    .scan-status.info { background: #eff8ff; color: #175cd3; border: 1px solid #b2ddff; }
+    .scan-status.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecdca; }
   </style>
 </head>
 <body>
@@ -350,6 +381,7 @@
     </div>
     <div class="header-actions">
       <div id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-status-text">Local Only</span></div>
+      <button type="button" class="btn btn-sm btn-accent" data-action="open-scan">Scan SAT</button>
       <button type="button" class="btn btn-sm btn-primary" data-action="open-history">History (<span id="header-count">0</span>)</button>
       <button type="button" class="btn btn-sm" data-action="open-sync">Cloud Sync</button>
       <button type="button" class="btn btn-sm" data-action="new-note">New</button>
@@ -359,6 +391,12 @@
 
   <main class="layout">
     <section id="editor-col">
+      <!-- Scan Notification Banner -->
+      <div id="scan-banner" class="scan-banner hidden">
+        <div id="scan-banner-text"></div>
+        <button type="button" class="btn btn-sm" data-action="dismiss-scan-banner">×</button>
+      </div>
+
       <!-- Category & Study Metadata -->
       <div class="card">
         <div class="card-title">Wine Category &amp; Origin / Study Metadata</div>
@@ -653,6 +691,31 @@
     </aside>
   </main>
 
+  <!-- Scan Handwritten SAT Modal -->
+  <div id="scan-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Scan Handwritten SAT (AI OCR)</h3>
+        <button type="button" class="btn btn-sm" data-action="close-scan">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+          手書きの SAT メモを撮影または選択すると、GAS 経由で Gemini API が読み取り、フォームへ自動入力します（新規ノートとして反映）。
+        </p>
+        <div class="field">
+          <label>Select or Capture Photo</label>
+          <input type="file" id="scan-file-input" accept="image/*" />
+        </div>
+        <img id="scan-preview-img" class="scan-preview-img hidden" alt="Selected SAT photo preview" />
+        <div id="scan-status" class="scan-status hidden"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-scan">Cancel</button>
+        <button type="button" class="btn btn-accent" id="btn-run-scan" data-action="run-scan" disabled>Read with AI &amp; Fill Form</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Cloud Sync Modal -->
   <div id="sync-modal" class="modal-backdrop hidden">
     <div class="modal">
@@ -662,11 +725,11 @@
       </div>
       <div class="modal-body">
         <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
-          Connect your Google Apps Script Web App URL to automatically sync notes across iPhone, iPad, and PC.
+          Connect your Google Apps Script Web App URL to automatically sync notes and enable AI photo scanning.
         </p>
         <div class="field">
           <label>GAS Web App URL</label>
-          <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <input type="url" id="input-gas-url" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)" />
         </div>
         <div class="field">
           <label>Passcode</label>
@@ -1202,6 +1265,7 @@
       let detailFormat = "structured";
       let isSyncing = false;
       let openComboKey = null;
+      let selectedScanFile = null;
 
       function loadLocalNotes() {
         try {
@@ -1667,6 +1731,180 @@
         document.getElementById("sync-status-text").textContent = text;
       }
 
+      function setScanStatus(mode, text) {
+        const el = document.getElementById("scan-status");
+        if (!text) {
+          el.className = "scan-status hidden";
+          el.textContent = "";
+          return;
+        }
+        el.className = "scan-status " + (mode || "info");
+        el.textContent = text;
+      }
+
+      function compressImageToBase64(file, maxEdge, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("画像ファイルの読み込みに失敗しました。"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("画像のデコードに失敗しました。JPEG/PNG形式でお試しください。"));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxEdge || h > maxEdge) {
+                if (w >= h) {
+                  h = Math.round((h * maxEdge) / w);
+                  w = maxEdge;
+                } else {
+                  w = Math.round((w * maxEdge) / h);
+                  h = maxEdge;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              const base64 = dataUrl.split(",")[1];
+              resolve({ base64, mimeType: "image/jpeg" });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function applyParsedSatData(p) {
+        const next = createDefaultState();
+        if (CATEGORY_LABELS[p.category]) next.category = p.category;
+        if (SCALES.colour[p.wineType]) next.wineType = p.wineType;
+
+        const strFields = [
+          "country", "region", "subRegion", "appellation", "grapeVariety",
+          "vintage", "producer", "wineName", "date", "appObsFree",
+          "noseFree", "palateFree", "blicFree", "ageingFree"
+        ];
+        strFields.forEach(k => {
+          if (typeof p[k] === "string" && p[k].trim()) {
+            next[k] = p[k].trim();
+          }
+        });
+
+        const r = getRules(next.category, next.wineType, false, false);
+        if (SCALES.clarity.includes(p.clarity)) next.clarity = p.clarity;
+        if (SCALES.appIntensity.includes(p.appIntensity)) next.appIntensity = p.appIntensity;
+        if (r.colours.includes(p.colour)) next.colour = p.colour;
+        if (SCALES.condition.includes(p.condition)) next.condition = p.condition;
+        if (SCALES.noseIntensity.includes(p.noseIntensity)) next.noseIntensity = p.noseIntensity;
+        if (SCALES.development.includes(p.development)) next.development = p.development;
+        if (r.sweetness.includes(p.sweetness)) next.sweetness = p.sweetness;
+        if (SCALES.acidity.includes(p.acidity)) next.acidity = p.acidity;
+        if (SCALES.tannin.includes(p.tannin)) {
+          next.tannin = p.tannin;
+          if (next.wineType !== "red") next.includeTannin = true;
+        }
+        if (Array.isArray(p.tanninNature)) {
+          next.tanninNature = p.tanninNature.filter(x => SCALES.tanninNature.includes(x));
+        }
+        if (r.alcohol.includes(p.alcohol)) next.alcohol = p.alcohol;
+        if (SCALES.body.includes(p.body)) next.body = p.body;
+        if (SCALES.mousse.includes(p.mousse)) next.mousse = p.mousse;
+        if (Array.isArray(p.mousseNature)) {
+          next.mousseNature = p.mousseNature.filter(x => SCALES.mousseNature.includes(x));
+        }
+        if (SCALES.flavourIntensity.includes(p.flavourIntensity)) next.flavourIntensity = p.flavourIntensity;
+        if (SCALES.finish.includes(p.finish)) next.finish = p.finish;
+        if (SCALES.quality.includes(p.quality)) next.quality = p.quality;
+        if (SCALES.ageing.includes(p.ageing)) next.ageing = p.ageing;
+
+        // Route recognized descriptors to chips and unrecognized ones to free text so nothing is lost
+        const validDesc = [
+          ...DESCRIPTORS[next.wineType].primary,
+          ...DESCRIPTORS[next.wineType].secondary,
+          ...DESCRIPTORS[next.wineType].tertiary
+        ];
+        const validDescMap = new Map(validDesc.map(d => [d.toLowerCase(), d]));
+
+        const splitDescriptors = (rawArr, existingFree) => {
+          const chips = [];
+          const extras = [];
+          (Array.isArray(rawArr) ? rawArr : []).forEach(item => {
+            const cleaned = String(item || "").trim();
+            if (!cleaned) return;
+            const matched = validDescMap.get(cleaned.toLowerCase());
+            if (matched) {
+              if (!chips.includes(matched)) chips.push(matched);
+            } else {
+              extras.push(cleaned);
+            }
+          });
+          const mergedFree = [existingFree, ...extras].filter(Boolean).join(", ");
+          return { chips, free: mergedFree };
+        };
+
+        const noseSplit = splitDescriptors(p.noseChips, next.noseFree);
+        next.noseChips = noseSplit.chips;
+        next.noseFree = noseSplit.free;
+
+        const palateSplit = splitDescriptors(p.palateChips, next.palateFree);
+        next.palateChips = palateSplit.chips;
+        next.palateFree = palateSplit.free;
+
+        state = next;
+        renderAll();
+
+        const banner = document.getElementById("scan-banner");
+        const bannerText = document.getElementById("scan-banner-text");
+        const aiNote = (p.scanNotes && String(p.scanNotes).trim()) ? `（AIメモ：${p.scanNotes}）` : "";
+        bannerText.textContent = `手書き SAT をフォームへ反映しました。内容を目視で確認し、問題なければ「Save to Cloud」を押して保存してください。${aiNote}`;
+        banner.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function runScanPhoto() {
+        if (!cloudConfig || !cloudConfig.url) {
+          setScanStatus("error", "先に「Cloud Sync」で GAS Web App URL と Passcode を設定してください。");
+          return;
+        }
+        if (!selectedScanFile) {
+          setScanStatus("error", "読み取る写真を選択してください。");
+          return;
+        }
+        const btn = document.getElementById("btn-run-scan");
+        btn.disabled = true;
+        setScanStatus("info", "画像を圧縮し、Gemini API で手書き SAT を解析しています（5〜15秒かかります）...");
+
+        try {
+          const { base64, mimeType } = await compressImageToBase64(selectedScanFile, 1600, 0.82);
+          const res = await fetch(cloudConfig.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "parse_image",
+              passcode: cloudConfig.passcode || "",
+              mimeType,
+              imageBase64: base64
+            })
+          });
+          const data = await res.json();
+          if (!data.ok || !data.parsed) {
+            throw new Error(data.error || "読み取りに失敗しました。");
+          }
+          applyParsedSatData(data.parsed);
+          document.getElementById("scan-modal").classList.add("hidden");
+          setScanStatus("", "");
+        } catch (err) {
+          console.error(err);
+          setScanStatus("error", "読み取りエラー: " + err.message);
+        } finally {
+          btn.disabled = !selectedScanFile;
+        }
+      }
+
       async function syncFromCloud() {
         if (!cloudConfig || !cloudConfig.url) {
           setSyncStatus("", "Local Only");
@@ -1834,6 +2072,27 @@
         if (!btn) return;
 
         const action = btn.dataset.action;
+        if (action === "open-scan") {
+          selectedScanFile = null;
+          document.getElementById("scan-file-input").value = "";
+          document.getElementById("scan-preview-img").classList.add("hidden");
+          document.getElementById("btn-run-scan").disabled = true;
+          setScanStatus("", "");
+          document.getElementById("scan-modal").classList.remove("hidden");
+          return;
+        }
+        if (action === "close-scan") {
+          document.getElementById("scan-modal").classList.add("hidden");
+          return;
+        }
+        if (action === "run-scan") {
+          runScanPhoto();
+          return;
+        }
+        if (action === "dismiss-scan-banner") {
+          document.getElementById("scan-banner").classList.add("hidden");
+          return;
+        }
         if (action === "open-sync") {
           document.getElementById("input-gas-url").value = (cloudConfig && cloudConfig.url) || "";
           document.getElementById("input-gas-pass").value = (cloudConfig && cloudConfig.passcode) || "";
@@ -1911,6 +2170,7 @@
         }
         if (action === "new-note") {
           state = createDefaultState();
+          document.getElementById("scan-banner").classList.add("hidden");
           renderAll();
           return;
         }
@@ -1919,6 +2179,7 @@
             const keepId = state.id;
             state = createDefaultState();
             state.id = keepId;
+            document.getElementById("scan-banner").classList.add("hidden");
             renderAll();
           }
           return;
@@ -2006,36 +2267,5 @@
       });
 
       document.addEventListener("change", (e) => {
-        if (
-          ["history-filter-country", "history-filter-region", "history-filter-grape", "history-filter-cat", "history-filter-type"].includes(e.target.id)
-        ) {
-          if (e.target.id === "history-filter-country") {
-            document.getElementById("history-filter-region").value = "";
-          }
-          renderHistoryList();
-          return;
-        }
-        if (e.target.id === "checkbox-include-tannin") {
-          if (state.category === "fortified" && state.wineType === "red") {
-            state.excludeTannin = e.target.checked;
-          } else {
-            state.includeTannin = e.target.checked;
-          }
-          renderAll();
-        }
-      });
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && cloudConfig && cloudConfig.url) {
-          syncFromCloud();
-        }
-      });
-
-      document.addEventListener("DOMContentLoaded", () => {
-        try { renderAll(); } catch (err) { console.error(err); }
-        if (cloudConfig && cloudConfig.url) syncFromCloud();
-      });
-    })();
-  </script>
-</body>
-</html>
+        if (e.target.id === "scan-file-input") {
+          const file = e.target
