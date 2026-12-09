@@ -151,6 +151,68 @@
     }
     textarea { min-height: 62px; resize: vertical; }
 
+    /* Custom Combo Dropdown (Works identically on PC & iPhone Safari) */
+    .combo-wrap { position: relative; }
+    .combo-input-row { position: relative; display: flex; align-items: center; }
+    .combo-input-row input { padding-right: 54px; }
+    .combo-clear-btn {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .combo-toggle-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .combo-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 80;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 10px 25px rgba(16, 24, 40, 0.16);
+    }
+    .combo-option {
+      padding: 9px 12px;
+      font-size: 13.5px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--surface-alt);
+      color: var(--text);
+    }
+    .combo-option:last-child { border-bottom: none; }
+    .combo-option:hover, .combo-option.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .combo-empty {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
     .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .seg-btn {
       border: 1px solid var(--border);
@@ -318,19 +380,40 @@
 
         <div class="grid-2">
           <div class="field">
-            <label>Country (生産国・選択/自由入力)</label>
-            <input type="text" data-field="country" list="list-countries" placeholder="Select or type (e.g. France)" autocomplete="off" />
+            <label>Country (生産国)</label>
+            <div class="combo-wrap" data-combo="country">
+              <div class="combo-input-row">
+                <input type="text" data-field="country" placeholder="Tap to select or type (e.g. France)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="country" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="country" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-country"></div>
+            </div>
           </div>
           <div class="field">
-            <label>Region (地域・選択/自由入力)</label>
-            <input type="text" data-field="region" list="list-regions" placeholder="Select or type (e.g. Burgundy)" autocomplete="off" />
+            <label>Region (地域)</label>
+            <div class="combo-wrap" data-combo="region">
+              <div class="combo-input-row">
+                <input type="text" data-field="region" placeholder="Tap to select or type (e.g. Burgundy)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="region" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="region" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-region"></div>
+            </div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Sub-region (サブリージョン・選択/自由入力)</label>
-            <input type="text" data-field="subRegion" list="list-subregions" placeholder="Select or type (e.g. Côte de Nuits)" autocomplete="off" />
+            <label>Sub-region (サブリージョン)</label>
+            <div class="combo-wrap" data-combo="subRegion">
+              <div class="combo-input-row">
+                <input type="text" data-field="subRegion" placeholder="Tap to select or type (e.g. Côte de Nuits)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="subRegion" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="subRegion" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-subRegion"></div>
+            </div>
           </div>
           <div class="field">
             <label>Appellation / AOC</label>
@@ -340,12 +423,26 @@
 
         <div class="grid-3">
           <div class="field">
-            <label>Grape Variety (品種・選択/自由入力)</label>
-            <input type="text" data-field="grapeVariety" list="list-grapes" placeholder="Select or type (e.g. Pinot Noir)" autocomplete="off" />
+            <label>Grape Variety (品種)</label>
+            <div class="combo-wrap" data-combo="grapeVariety">
+              <div class="combo-input-row">
+                <input type="text" data-field="grapeVariety" placeholder="Tap to select or type (e.g. Pinot Noir)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="grapeVariety" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="grapeVariety" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-grapeVariety"></div>
+            </div>
           </div>
           <div class="field">
-            <label>Vintage (ビンテージ・選択/自由入力)</label>
-            <input type="text" data-field="vintage" list="list-vintages" placeholder="Select or type (e.g. 2020 / NV)" autocomplete="off" />
+            <label>Vintage (ビンテージ)</label>
+            <div class="combo-wrap" data-combo="vintage">
+              <div class="combo-input-row">
+                <input type="text" data-field="vintage" placeholder="Tap to select or type (e.g. 2020 / NV)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="vintage" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="vintage" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-vintage"></div>
+            </div>
           </div>
           <div class="field">
             <label>Producer (生産者)</label>
@@ -545,13 +642,6 @@
       </div>
     </aside>
   </main>
-
-  <!-- Dynamic WSET Datalists -->
-  <datalist id="list-countries"></datalist>
-  <datalist id="list-regions"></datalist>
-  <datalist id="list-subregions"></datalist>
-  <datalist id="list-grapes"></datalist>
-  <datalist id="list-vintages"></datalist>
 
   <!-- Cloud Sync Modal -->
   <div id="sync-modal" class="modal-backdrop hidden">
@@ -784,6 +874,13 @@
         "Pinotage", "Tannat", "Muscat Bailey A", "Muscat à Petits Grains Rouges (Rutherglen)"
       ];
 
+      const WSET_VINTAGES = (() => {
+        const list = ["NV"];
+        const nowY = new Date().getFullYear();
+        for (let y = nowY; y >= 1985; y--) list.push(String(y));
+        return list;
+      })();
+
       const CATEGORY_LABELS = {
         still: "Still (D3)",
         sparkling: "Sparkling (D4)",
@@ -951,6 +1048,7 @@
       let activeDetailNoteId = null;
       let detailFormat = "structured";
       let isSyncing = false;
+      let openComboKey = null;
 
       function loadLocalNotes() {
         try {
@@ -970,50 +1068,68 @@
         return Object.assign(createDefaultState(), raw || {});
       }
 
-      function setDatalistOptions(id, items) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = items.map(v => `<option value="${escapeHtml(v)}"></option>`).join("");
-      }
-
-      function initStaticDatalists() {
-        setDatalistOptions("list-countries", Object.keys(WSET_GEO));
-        setDatalistOptions("list-grapes", WSET_GRAPES);
-        const vintages = ["NV"];
-        const currentYear = new Date().getFullYear();
-        for (let y = currentYear; y >= 1985; y--) vintages.push(String(y));
-        setDatalistOptions("list-vintages", vintages);
-      }
-
-      function updateGeoDatalists() {
+      function getComboOptions(key) {
         const c = (state.country || "").trim();
         const r = (state.region || "").trim();
-
-        let regions = [];
-        if (c && WSET_GEO[c]) {
-          regions = Object.keys(WSET_GEO[c]);
-        } else {
-          Object.values(WSET_GEO).forEach(regMap => {
-            regions.push(...Object.keys(regMap));
-          });
+        if (key === "country") return Object.keys(WSET_GEO);
+        if (key === "region") {
+          if (c && WSET_GEO[c]) return Object.keys(WSET_GEO[c]);
+          const all = [];
+          Object.values(WSET_GEO).forEach(m => all.push(...Object.keys(m)));
+          return Array.from(new Set(all));
         }
-        setDatalistOptions("list-regions", Array.from(new Set(regions)));
-
-        let subRegions = [];
-        if (c && WSET_GEO[c] && r && WSET_GEO[c][r]) {
-          subRegions = WSET_GEO[c][r];
-        } else if (c && WSET_GEO[c]) {
-          Object.values(WSET_GEO[c]).forEach(subs => subRegions.push(...subs));
-        } else if (r) {
-          Object.values(WSET_GEO).forEach(regMap => {
-            if (regMap[r]) subRegions.push(...regMap[r]);
-          });
-        } else {
-          Object.values(WSET_GEO).forEach(regMap => {
-            Object.values(regMap).forEach(subs => subRegions.push(...subs));
-          });
+        if (key === "subRegion") {
+          if (c && WSET_GEO[c] && r && WSET_GEO[c][r]) return WSET_GEO[c][r];
+          if (c && WSET_GEO[c]) {
+            const list = [];
+            Object.values(WSET_GEO[c]).forEach(subs => list.push(...subs));
+            return Array.from(new Set(list));
+          }
+          if (r) {
+            const list = [];
+            Object.values(WSET_GEO).forEach(m => { if (m[r]) list.push(...m[r]); });
+            if (list.length) return Array.from(new Set(list));
+          }
+          const all = [];
+          Object.values(WSET_GEO).forEach(m => Object.values(m).forEach(subs => all.push(...subs)));
+          return Array.from(new Set(all));
         }
-        setDatalistOptions("list-subregions", Array.from(new Set(subRegions)));
+        if (key === "grapeVariety") return WSET_GRAPES;
+        if (key === "vintage") return WSET_VINTAGES;
+        return [];
+      }
+
+      function renderComboMenu(key) {
+        const menu = document.getElementById(`combo-menu-${key}`);
+        if (!menu) return;
+        const query = (state[key] || "").trim().toLowerCase();
+        const options = getComboOptions(key);
+        const matches = query
+          ? options.filter(opt => opt.toLowerCase().includes(query))
+          : options;
+
+        if (!matches.length) {
+          menu.innerHTML = `<div class="combo-empty">No preset match — custom free text "${escapeHtml(state[key])}" will be used.</div>`;
+        } else {
+          menu.innerHTML = matches.map(opt =>
+            `<div class="combo-option ${state[key] === opt ? "active" : ""}" data-combo-select-key="${key}" data-combo-val="${escapeHtml(opt)}">${escapeHtml(opt)}</div>`
+          ).join("");
+        }
+        menu.classList.toggle("hidden", openComboKey !== key);
+      }
+
+      function openCombo(key) {
+        openComboKey = key;
+        ["country", "region", "subRegion", "grapeVariety", "vintage"].forEach(k => {
+          const m = document.getElementById(`combo-menu-${k}`);
+          if (m) m.classList.toggle("hidden", k !== key);
+        });
+        renderComboMenu(key);
+      }
+
+      function closeAllCombos() {
+        openComboKey = null;
+        document.querySelectorAll(".combo-menu").forEach(m => m.classList.add("hidden"));
       }
 
       function getRules(cat, wt, includeTannin, excludeTannin) {
@@ -1083,7 +1199,9 @@
       function syncInputsFromState() {
         document.querySelectorAll("[data-field]").forEach(el => {
           const k = el.dataset.field;
-          if (k in state) el.value = state[k] || "";
+          if (k in state && document.activeElement !== el) {
+            el.value = state[k] || "";
+          }
         });
         const cb = document.getElementById("checkbox-include-tannin");
         if (cb) {
@@ -1169,7 +1287,6 @@
 
       function renderAll() {
         sanitizeState();
-        updateGeoDatalists();
         const r = getRules(state.category, state.wineType, state.includeTannin, state.excludeTannin);
 
         document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("active", b.dataset.cat === state.category));
@@ -1226,6 +1343,7 @@
         renderMultiGroup("ageingReasons", r.ageingReasons);
 
         syncInputsFromState();
+        if (openComboKey) renderComboMenu(openComboKey);
         document.getElementById("preview-box").textContent = generateNote(state, previewFormat);
         renderSavedList();
       }
@@ -1434,7 +1552,57 @@
           .replace(/"/g, "&quot;");
       }
 
+      document.addEventListener("focusin", (e) => {
+        const comboWrap = e.target.closest("[data-combo]");
+        if (comboWrap) {
+          openCombo(comboWrap.dataset.combo);
+        }
+      });
+
       document.addEventListener("click", (e) => {
+        const comboOpt = e.target.closest("[data-combo-select-key]");
+        if (comboOpt) {
+          const key = comboOpt.dataset.comboSelectKey;
+          const val = comboOpt.dataset.comboVal;
+          state[key] = val;
+          if (key === "country") {
+            state.region = "";
+            state.subRegion = "";
+          } else if (key === "region") {
+            state.subRegion = "";
+          }
+          closeAllCombos();
+          renderAll();
+          return;
+        }
+
+        const clearBtn = e.target.closest("[data-combo-clear]");
+        if (clearBtn) {
+          const key = clearBtn.dataset.comboClear;
+          state[key] = "";
+          if (key === "country") {
+            state.region = "";
+            state.subRegion = "";
+          } else if (key === "region") {
+            state.subRegion = "";
+          }
+          openCombo(key);
+          renderAll();
+          return;
+        }
+
+        const toggleBtn = e.target.closest("[data-combo-toggle]");
+        if (toggleBtn) {
+          const key = toggleBtn.dataset.comboToggle;
+          if (openComboKey === key) closeAllCombos();
+          else openCombo(key);
+          return;
+        }
+
+        if (!e.target.closest("[data-combo]")) {
+          closeAllCombos();
+        }
+
         const btn = e.target.closest("button");
         if (!btn) return;
 
@@ -1593,7 +1761,9 @@
         const f = e.target.dataset.field;
         if (f && f in state) {
           state[f] = e.target.value;
-          if (f === "country" || f === "region") updateGeoDatalists();
+          if (["country", "region", "subRegion", "grapeVariety", "vintage"].includes(f)) {
+            openCombo(f);
+          }
           document.getElementById("preview-box").textContent = generateNote(state, previewFormat);
         }
       });
@@ -1620,7 +1790,6 @@
       });
 
       document.addEventListener("DOMContentLoaded", () => {
-        initStaticDatalists();
         try { renderAll(); } catch (err) { console.error(err); }
         if (cloudConfig && cloudConfig.url) syncFromCloud();
       });
