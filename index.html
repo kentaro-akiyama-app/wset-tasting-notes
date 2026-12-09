@@ -151,7 +151,7 @@
     }
     textarea { min-height: 62px; resize: vertical; }
 
-    /* Custom Combo Dropdown (Works identically on PC & iPhone Safari) */
+    /* Custom Combo Dropdown */
     .combo-wrap { position: relative; }
     .combo-input-row { position: relative; display: flex; align-items: center; }
     .combo-input-row input { padding-right: 54px; }
@@ -307,7 +307,7 @@
       padding: 20px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
-    .modal-lg { max-width: 780px; }
+    .modal-lg { max-width: 820px; }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -322,11 +322,14 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--surface-alt); }
     .history-filters {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
-    @media (max-width: 600px) { .history-filters { grid-template-columns: 1fr; } }
+    .history-search-row {
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) { .history-filters { grid-template-columns: 1fr; } }
     .badge {
       display: inline-block;
       padding: 2px 7px;
@@ -417,7 +420,14 @@
           </div>
           <div class="field">
             <label>Appellation / AOC</label>
-            <input type="text" data-field="appellation" placeholder="e.g. Gevrey-Chambertin AC" />
+            <div class="combo-wrap" data-combo="appellation">
+              <div class="combo-input-row">
+                <input type="text" data-field="appellation" placeholder="Tap to select or type (e.g. Gevrey-Chambertin AC)" autocomplete="off" />
+                <button type="button" class="combo-clear-btn" data-combo-clear="appellation" title="Clear">×</button>
+                <button type="button" class="combo-toggle-btn" data-combo-toggle="appellation" title="Toggle list">▼</button>
+              </div>
+              <div class="combo-menu hidden" id="combo-menu-appellation"></div>
+            </div>
           </div>
         </div>
 
@@ -682,8 +692,19 @@
         </div>
       </div>
       <div class="modal-body">
+        <div class="history-search-row">
+          <input type="text" id="history-search" placeholder="Keyword search (wine name, AOC, vintage, producer, aroma, note)..." />
+        </div>
         <div class="history-filters">
-          <input type="text" id="history-search" placeholder="Search country, region, grape, vintage, wine..." />
+          <select id="history-filter-country">
+            <option value="">All Countries</option>
+          </select>
+          <select id="history-filter-region">
+            <option value="">All Regions</option>
+          </select>
+          <select id="history-filter-grape">
+            <option value="">All Grape Varieties</option>
+          </select>
           <select id="history-filter-cat">
             <option value="">All Categories</option>
             <option value="still">Still (D3)</option>
@@ -696,6 +717,7 @@
             <option value="rose">Rosé</option>
             <option value="red">Red</option>
           </select>
+          <button type="button" class="btn btn-sm" data-action="reset-history-filters">Clear Filters</button>
         </div>
 
         <div id="history-detail-pane" class="hidden" style="margin-bottom:14px;">
@@ -853,6 +875,48 @@
           "Yamagata": ["Kaminoyama / Nanyo"]
         }
       };
+
+      const WSET_APPELLATIONS = [
+        // France - Bordeaux
+        "Bordeaux AC", "Bordeaux Supérieur AC", "Médoc AC", "Haut-Médoc AC",
+        "Saint-Estèphe AC", "Pauillac AC", "Saint-Julien AC", "Margaux AC",
+        "Pessac-Léognan AC", "Graves AC", "Sauternes AC", "Barsac AC",
+        "Saint-Émilion Grand Cru AC", "Pomerol AC",
+        // France - Burgundy & Beaujolais
+        "Bourgogne AC", "Chablis AC", "Chablis Premier Cru AC", "Chablis Grand Cru AC",
+        "Petit Chablis AC", "Gevrey-Chambertin AC", "Vosne-Romanée AC", "Nuits-Saint-Georges AC",
+        "Meursault AC", "Puligny-Montrachet AC", "Chassagne-Montrachet AC", "Pommard AC",
+        "Mercurey AC", "Pouilly-Fuissé AC", "Beaujolais-Villages AC", "Moulin-à-Vent AC",
+        // France - Champagne, Alsace, Loire, Rhône, etc.
+        "Champagne AOC", "Alsace AOC", "Alsace Grand Cru AOC",
+        "Sancerre AOC", "Pouilly-Fumé AOC", "Vouvray AOC", "Muscadet Sèvre et Maine AOC",
+        "Côte-Rôtie AOC", "Hermitage AOC", "Crozes-Hermitage AOC", "Cornas AOC",
+        "Châteauneuf-du-Pape AOC", "Gigondas AOC", "Côtes du Rhône Villages AOC",
+        "Bandol AOC", "Cahors AOC", "Madiran AOC", "Jurançon AOC", "Banyuls AOC",
+        // Italy
+        "Barolo DOCG", "Barbaresco DOCG", "Gavi DOCG", "Asti DOCG",
+        "Chianti Classico DOCG", "Brunello di Montalcino DOCG", "Vino Nobile di Montepulciano DOCG",
+        "Bolgheri DOC", "Amarone della Valpolicella DOCG", "Valpolicella Ripasso DOC",
+        "Soave Classico DOC", "Prosecco DOC", "Prosecco Superiore DOCG",
+        "Franciacorta DOCG", "Etna DOC", "Taurasi DOCG", "Fiano di Avellino DOCG",
+        // Spain
+        "Rioja DOCa", "Ribera del Duero DO", "Rueda DO", "Toro DO",
+        "Rías Baixas DO", "Priorat DOCa", "Cava DO",
+        "Jerez-Xérès-Sherry DO", "Manzanilla-Sanlúcar de Barrameda DO", "Montilla-Moriles DO",
+        // Germany & Austria
+        "Mosel Qualitätswein", "Rheingau Qualitätswein", "Rheinhessen Qualitätswein", "Pfalz Qualitätswein",
+        "Wachau DAC", "Kremstal DAC", "Kamptal DAC", "Burgenland", "Tokaj",
+        // Portugal
+        "Douro DOC", "Port DOC (Ruby / Tawny / Vintage)", "Vinho Verde DOC", "Dão DOC", "Bairrada DOC", "Madeira DOC",
+        // New World & Others
+        "Napa Valley AVA", "Sonoma Coast AVA", "Willamette Valley AVA", "Columbia Valley AVA",
+        "Maipo Valley DO", "Colchagua Valley DO", "Casablanca Valley DO",
+        "Mendoza (IG / GI)", "Uco Valley (IG)",
+        "Stellenbosch WO", "Swartland WO", "Walker Bay WO", "Constantia WO",
+        "Barossa Valley GI", "Eden Valley GI", "Clare Valley GI", "Margaret River GI", "Yarra Valley GI", "Hunter Valley GI",
+        "Marlborough GI", "Central Otago GI", "Hawke's Bay GI",
+        "Santorini PDO", "Yamanashi (GI)", "Hokkaido (GI)"
+      ];
 
       const WSET_GRAPES = [
         "Chardonnay", "Sauvignon Blanc", "Riesling", "Chenin Blanc", "Pinot Gris / Pinot Grigio",
@@ -1071,6 +1135,8 @@
       function getComboOptions(key) {
         const c = (state.country || "").trim();
         const r = (state.region || "").trim();
+        const sub = (state.subRegion || "").trim();
+
         if (key === "country") return Object.keys(WSET_GEO);
         if (key === "region") {
           if (c && WSET_GEO[c]) return Object.keys(WSET_GEO[c]);
@@ -1094,7 +1160,18 @@
           Object.values(WSET_GEO).forEach(m => Object.values(m).forEach(subs => all.push(...subs)));
           return Array.from(new Set(all));
         }
-        if (key === "grapeVariety") return WSET_GRAPES;
+        if (key === "appellation") {
+          const hints = [c, r, sub].filter(Boolean).map(x => x.toLowerCase());
+          const savedAocs = savedNotes.map(n => (n.appellation || "").trim()).filter(Boolean);
+          const merged = Array.from(new Set([...WSET_APPELLATIONS, ...savedAocs]));
+          if (!hints.length) return merged;
+          const matching = merged.filter(aoc => hints.some(h => aoc.toLowerCase().includes(h)));
+          return matching.length ? matching : merged;
+        }
+        if (key === "grapeVariety") {
+          const savedGrapes = savedNotes.map(n => (n.grapeVariety || "").trim()).filter(Boolean);
+          return Array.from(new Set([...WSET_GRAPES, ...savedGrapes]));
+        }
         if (key === "vintage") return WSET_VINTAGES;
         return [];
       }
@@ -1120,7 +1197,7 @@
 
       function openCombo(key) {
         openComboKey = key;
-        ["country", "region", "subRegion", "grapeVariety", "vintage"].forEach(k => {
+        ["country", "region", "subRegion", "appellation", "grapeVariety", "vintage"].forEach(k => {
           const m = document.getElementById(`combo-menu-${k}`);
           if (m) m.classList.toggle("hidden", k !== key);
         });
@@ -1376,12 +1453,51 @@
         }).join("");
       }
 
+      function populateHistoryFilterSelects() {
+        const countrySel = document.getElementById("history-filter-country");
+        const regionSel = document.getElementById("history-filter-region");
+        const grapeSel = document.getElementById("history-filter-grape");
+        if (!countrySel || !regionSel || !grapeSel) return;
+
+        const prevCountry = countrySel.value;
+        const prevRegion = regionSel.value;
+        const prevGrape = grapeSel.value;
+
+        const countries = Array.from(new Set(savedNotes.map(n => (n.country || "").trim()).filter(Boolean))).sort();
+        const regions = Array.from(new Set(
+          savedNotes
+            .filter(n => !prevCountry || (n.country || "").trim() === prevCountry)
+            .map(n => (n.region || "").trim())
+            .filter(Boolean)
+        )).sort();
+        const grapes = Array.from(new Set(savedNotes.map(n => (n.grapeVariety || "").trim()).filter(Boolean))).sort();
+
+        countrySel.innerHTML = `<option value="">All Countries</option>` +
+          countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        countrySel.value = countries.includes(prevCountry) ? prevCountry : "";
+
+        regionSel.innerHTML = `<option value="">All Regions</option>` +
+          regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+        regionSel.value = regions.includes(prevRegion) ? prevRegion : "";
+
+        grapeSel.innerHTML = `<option value="">All Grape Varieties</option>` +
+          grapes.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+        grapeSel.value = grapes.includes(prevGrape) ? prevGrape : "";
+      }
+
       function renderHistoryList() {
+        populateHistoryFilterSelects();
         const q = (document.getElementById("history-search").value || "").trim().toLowerCase();
+        const country = document.getElementById("history-filter-country").value;
+        const region = document.getElementById("history-filter-region").value;
+        const grape = document.getElementById("history-filter-grape").value;
         const cat = document.getElementById("history-filter-cat").value;
         const wt = document.getElementById("history-filter-type").value;
 
         const filtered = savedNotes.filter(n => {
+          if (country && (n.country || "").trim() !== country) return false;
+          if (region && (n.region || "").trim() !== region) return false;
+          if (grape && (n.grapeVariety || "").trim() !== grape) return false;
           if (cat && n.category !== cat) return false;
           if (wt && n.wineType !== wt) return false;
           if (!q) return true;
@@ -1568,8 +1684,12 @@
           if (key === "country") {
             state.region = "";
             state.subRegion = "";
+            state.appellation = "";
           } else if (key === "region") {
             state.subRegion = "";
+            state.appellation = "";
+          } else if (key === "subRegion") {
+            state.appellation = "";
           }
           closeAllCombos();
           renderAll();
@@ -1583,8 +1703,12 @@
           if (key === "country") {
             state.region = "";
             state.subRegion = "";
+            state.appellation = "";
           } else if (key === "region") {
             state.subRegion = "";
+            state.appellation = "";
+          } else if (key === "subRegion") {
+            state.appellation = "";
           }
           openCombo(key);
           renderAll();
@@ -1643,6 +1767,16 @@
         }
         if (action === "close-history") {
           document.getElementById("history-modal").classList.add("hidden");
+          return;
+        }
+        if (action === "reset-history-filters") {
+          document.getElementById("history-search").value = "";
+          document.getElementById("history-filter-country").value = "";
+          document.getElementById("history-filter-region").value = "";
+          document.getElementById("history-filter-grape").value = "";
+          document.getElementById("history-filter-cat").value = "";
+          document.getElementById("history-filter-type").value = "";
+          renderHistoryList();
           return;
         }
         if (action === "close-detail") {
@@ -1761,7 +1895,7 @@
         const f = e.target.dataset.field;
         if (f && f in state) {
           state[f] = e.target.value;
-          if (["country", "region", "subRegion", "grapeVariety", "vintage"].includes(f)) {
+          if (["country", "region", "subRegion", "appellation", "grapeVariety", "vintage"].includes(f)) {
             openCombo(f);
           }
           document.getElementById("preview-box").textContent = generateNote(state, previewFormat);
@@ -1769,7 +1903,12 @@
       });
 
       document.addEventListener("change", (e) => {
-        if (e.target.id === "history-filter-cat" || e.target.id === "history-filter-type") {
+        if (
+          ["history-filter-country", "history-filter-region", "history-filter-grape", "history-filter-cat", "history-filter-type"].includes(e.target.id)
+        ) {
+          if (e.target.id === "history-filter-country") {
+            document.getElementById("history-filter-region").value = "";
+          }
           renderHistoryList();
           return;
         }
