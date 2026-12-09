@@ -876,47 +876,136 @@
         }
       };
 
-      const WSET_APPELLATIONS = [
-        // France - Bordeaux
-        "Bordeaux AC", "Bordeaux Supérieur AC", "Médoc AC", "Haut-Médoc AC",
-        "Saint-Estèphe AC", "Pauillac AC", "Saint-Julien AC", "Margaux AC",
-        "Pessac-Léognan AC", "Graves AC", "Sauternes AC", "Barsac AC",
-        "Saint-Émilion Grand Cru AC", "Pomerol AC",
-        // France - Burgundy & Beaujolais
-        "Bourgogne AC", "Chablis AC", "Chablis Premier Cru AC", "Chablis Grand Cru AC",
-        "Petit Chablis AC", "Gevrey-Chambertin AC", "Vosne-Romanée AC", "Nuits-Saint-Georges AC",
-        "Meursault AC", "Puligny-Montrachet AC", "Chassagne-Montrachet AC", "Pommard AC",
-        "Mercurey AC", "Pouilly-Fuissé AC", "Beaujolais-Villages AC", "Moulin-à-Vent AC",
-        // France - Champagne, Alsace, Loire, Rhône, etc.
-        "Champagne AOC", "Alsace AOC", "Alsace Grand Cru AOC",
-        "Sancerre AOC", "Pouilly-Fumé AOC", "Vouvray AOC", "Muscadet Sèvre et Maine AOC",
-        "Côte-Rôtie AOC", "Hermitage AOC", "Crozes-Hermitage AOC", "Cornas AOC",
-        "Châteauneuf-du-Pape AOC", "Gigondas AOC", "Côtes du Rhône Villages AOC",
-        "Bandol AOC", "Cahors AOC", "Madiran AOC", "Jurançon AOC", "Banyuls AOC",
-        // Italy
-        "Barolo DOCG", "Barbaresco DOCG", "Gavi DOCG", "Asti DOCG",
-        "Chianti Classico DOCG", "Brunello di Montalcino DOCG", "Vino Nobile di Montepulciano DOCG",
-        "Bolgheri DOC", "Amarone della Valpolicella DOCG", "Valpolicella Ripasso DOC",
-        "Soave Classico DOC", "Prosecco DOC", "Prosecco Superiore DOCG",
-        "Franciacorta DOCG", "Etna DOC", "Taurasi DOCG", "Fiano di Avellino DOCG",
-        // Spain
-        "Rioja DOCa", "Ribera del Duero DO", "Rueda DO", "Toro DO",
-        "Rías Baixas DO", "Priorat DOCa", "Cava DO",
-        "Jerez-Xérès-Sherry DO", "Manzanilla-Sanlúcar de Barrameda DO", "Montilla-Moriles DO",
-        // Germany & Austria
-        "Mosel Qualitätswein", "Rheingau Qualitätswein", "Rheinhessen Qualitätswein", "Pfalz Qualitätswein",
-        "Wachau DAC", "Kremstal DAC", "Kamptal DAC", "Burgenland", "Tokaj",
-        // Portugal
-        "Douro DOC", "Port DOC (Ruby / Tawny / Vintage)", "Vinho Verde DOC", "Dão DOC", "Bairrada DOC", "Madeira DOC",
-        // New World & Others
-        "Napa Valley AVA", "Sonoma Coast AVA", "Willamette Valley AVA", "Columbia Valley AVA",
-        "Maipo Valley DO", "Colchagua Valley DO", "Casablanca Valley DO",
-        "Mendoza (IG / GI)", "Uco Valley (IG)",
-        "Stellenbosch WO", "Swartland WO", "Walker Bay WO", "Constantia WO",
-        "Barossa Valley GI", "Eden Valley GI", "Clare Valley GI", "Margaret River GI", "Yarra Valley GI", "Hunter Valley GI",
-        "Marlborough GI", "Central Otago GI", "Hawke's Bay GI",
-        "Santorini PDO", "Yamanashi (GI)", "Hokkaido (GI)"
-      ];
+      const WSET_AOC_MAP = {
+        "France": {
+          "Bordeaux": ["Bordeaux AC", "Bordeaux Supérieur AC", "Médoc AC", "Haut-Médoc AC", "Saint-Estèphe AC", "Pauillac AC", "Saint-Julien AC", "Margaux AC", "Pessac-Léognan AC", "Graves AC", "Sauternes AC", "Barsac AC", "Saint-Émilion AC", "Saint-Émilion Grand Cru AC", "Pomerol AC", "Entre-Deux-Mers AC", "Côtes de Bordeaux AC"],
+          "Burgundy": ["Bourgogne AC", "Petit Chablis AC", "Chablis AC", "Chablis Premier Cru AC", "Chablis Grand Cru AC", "Gevrey-Chambertin AC", "Chambolle-Musigny AC", "Vosne-Romanée AC", "Nuits-Saint-Georges AC", "Meursault AC", "Puligny-Montrachet AC", "Chassagne-Montrachet AC", "Pommard AC", "Volnay AC", "Mercurey AC", "Rully AC", "Pouilly-Fuissé AC", "Mâcon-Villages AC"],
+          "Beaujolais": ["Beaujolais AC", "Beaujolais-Villages AC", "Morgon AC", "Moulin-à-Vent AC", "Fleurie AC", "Brouilly AC"],
+          "Champagne": ["Champagne AOC"],
+          "Alsace": ["Alsace AOC", "Alsace Grand Cru AOC", "Crémant d'Alsace AOC"],
+          "Loire Valley": ["Muscadet Sèvre et Maine AOC", "Anjou AOC", "Savennières AOC", "Coteaux du Layon AOC", "Saumur AOC", "Chinon AOC", "Bourgueil AOC", "Vouvray AOC", "Sancerre AOC", "Pouilly-Fumé AOC"],
+          "Rhône Valley": ["Côte-Rôtie AOC", "Condrieu AOC", "Saint-Joseph AOC", "Hermitage AOC", "Crozes-Hermitage AOC", "Cornas AOC", "Côtes du Rhône AOC", "Côtes du Rhône Villages AOC", "Châteauneuf-du-Pape AOC", "Gigondas AOC", "Vacqueyras AOC", "Tavel AOC", "Muscat de Beaumes-de-Venise AOC"],
+          "Languedoc-Roussillon": ["Languedoc AOC", "Corbières AOC", "Minervois AOC", "Faugères AOC", "Picpoul de Pinet AOC", "Banyuls AOC", "Maury AOC", "Rivesaltes AOC", "Pays d'Oc IGP"],
+          "Provence": ["Côtes de Provence AOC", "Bandol AOC", "Coteaux d'Aix-en-Provence AOC"],
+          "South West France": ["Bergerac AOC", "Monbazillac AOC", "Cahors AOC", "Madiran AOC", "Jurançon AOC"],
+          "Jura": ["Arbois AOC", "Château-Chalon AOC", "Côtes du Jura AOC", "L'Étoile AOC"],
+          "Corsica": ["Patrimonio AOC", "Ajaccio AOC"]
+        },
+        "Italy": {
+          "Piedmont": ["Barolo DOCG", "Barbaresco DOCG", "Barbera d'Asti DOCG", "Barbera d'Alba DOC", "Dolcetto d'Alba DOC", "Gavi DOCG", "Asti DOCG", "Moscato d'Asti DOCG", "Roero DOCG"],
+          "Trentino-Alto Adige": ["Alto Adige DOC", "Trentino DOC", "Trento DOC"],
+          "Friuli-Venezia Giulia": ["Collio DOC", "Friuli Colli Orientali DOC", "Friuli Grave DOC"],
+          "Veneto": ["Valpolicella DOC", "Valpolicella Ripasso DOC", "Amarone della Valpolicella DOCG", "Recioto della Valpolicella DOCG", "Soave DOC", "Soave Classico DOC", "Prosecco DOC", "Conegliano Valdobbiadene Prosecco Superiore DOCG", "Bardolino DOC"],
+          "Lombardy": ["Franciacorta DOCG", "Valtellina Superiore DOCG", "Oltrepò Pavese Metodo Classico DOCG"],
+          "Emilia-Romagna": ["Lambrusco di Sorbara DOC", "Lambrusco Grasparossa di Castelvetro DOC"],
+          "Tuscany": ["Chianti DOCG", "Chianti Classico DOCG", "Brunello di Montalcino DOCG", "Vino Nobile di Montepulciano DOCG", "Bolgheri DOC", "Vernaccia di San Gimignano DOCG", "Toscana IGT"],
+          "Umbria": ["Orvieto DOC", "Montefalco Sagrantino DOCG"],
+          "Marche": ["Verdicchio dei Castelli di Jesi DOC", "Conero DOCG"],
+          "Abruzzo": ["Montepulciano d'Abruzzo DOC"],
+          "Campania": ["Taurasi DOCG", "Fiano di Avellino DOCG", "Greco di Tufo DOCG"],
+          "Puglia": ["Primitivo di Manduria DOC", "Salice Salentino DOC"],
+          "Basilicata": ["Aglianico del Vulture DOC", "Aglianico del Vulture Superiore DOCG"],
+          "Sicily": ["Etna DOC", "Marsala DOC", "Cerasuolo di Vittoria DOCG", "Passito di Pantelleria DOC", "Sicilia DOC"],
+          "Sardinia": ["Cannonau di Sardegna DOC", "Vermentino di Gallura DOCG"]
+        },
+        "Spain": {
+          "Rioja": ["Rioja DOCa"],
+          "Ribera del Duero": ["Ribera del Duero DO"],
+          "Rueda": ["Rueda DO"],
+          "Toro": ["Toro DO"],
+          "Rías Baixas": ["Rías Baixas DO"],
+          "Bierzo": ["Bierzo DO"],
+          "Catalunya": ["Priorat DOCa", "Penedès DO", "Cava DO", "Montsant DO"],
+          "Navarra": ["Navarra DO"],
+          "Jerez / Sherry": ["Jerez-Xérès-Sherry DO", "Manzanilla-Sanlúcar de Barrameda DO"],
+          "Montilla-Moriles": ["Montilla-Moriles DO"],
+          "Levante": ["Jumilla DO", "Yecla DO", "Valencia DO"],
+          "La Mancha": ["La Mancha DO", "Valdepeñas DO"]
+        },
+        "Germany": {
+          "Mosel": ["Mosel Qualitätswein", "Mosel Prädikatswein"],
+          "Rheingau": ["Rheingau Qualitätswein", "Rheingau Prädikatswein"],
+          "Rheinhessen": ["Rheinhessen Qualitätswein", "Rheinhessen Prädikatswein"],
+          "Pfalz": ["Pfalz Qualitätswein", "Pfalz Prädikatswein"],
+          "Nahe": ["Nahe Qualitätswein", "Nahe Prädikatswein"],
+          "Franken": ["Franken Qualitätswein"],
+          "Baden": ["Baden Qualitätswein"],
+          "Ahr": ["Ahr Qualitätswein"],
+          "Württemberg": ["Württemberg Qualitätswein"]
+        },
+        "Austria": {
+          "Niederösterreich": ["Wachau DAC", "Kremstal DAC", "Kamptal DAC", "Weinviertel DAC", "Thermenregion DAC"],
+          "Burgenland": ["Neusiedlersee DAC", "Leithaberg DAC", "Mittelburgenland DAC", "Eisenberg DAC", "Ruster Ausbruch DAC"],
+          "Steiermark": ["Südsteiermark DAC"],
+          "Wien": ["Wiener Gemischter Satz DAC"]
+        },
+        "Portugal": {
+          "Douro / Port": ["Douro DOC", "Port DOC (Ruby / Tawny / Vintage)"],
+          "Vinho Verde": ["Vinho Verde DOC"],
+          "Dão": ["Dão DOC"],
+          "Bairrada": ["Bairrada DOC"],
+          "Alentejo": ["Alentejo DOC"],
+          "Madeira": ["Madeira DOC"],
+          "Península de Setúbal": ["Setúbal DOC"]
+        },
+        "Hungary": {
+          "Tokaj": ["Tokaj PDO (Dry / Szamorodni / Aszú)"],
+          "Eger": ["Eger PDO"],
+          "Villány": ["Villány PDO"]
+        },
+        "Greece": {
+          "Macedonia": ["Naoussa PDO", "Amyndeo PDO"],
+          "Peloponnese": ["Nemea PDO", "Mantinia PDO"],
+          "Aegean Islands": ["Santorini PDO", "Samos PDO"]
+        },
+        "USA": {
+          "California": ["Napa Valley AVA", "Oakville AVA", "Rutherford AVA", "Sonoma Coast AVA", "Russian River Valley AVA", "Alexander Valley AVA", "Dry Creek Valley AVA", "Carneros AVA", "Anderson Valley AVA", "Santa Cruz Mountains AVA", "Santa Lucia Highlands AVA", "Paso Robles AVA", "Sta. Rita Hills AVA", "Lodi AVA"],
+          "Oregon": ["Willamette Valley AVA", "Dundee Hills AVA"],
+          "Washington": ["Columbia Valley AVA", "Walla Walla Valley AVA", "Yakima Valley AVA", "Red Mountain AVA"],
+          "New York": ["Finger Lakes AVA", "Long Island AVA"]
+        },
+        "Canada": {
+          "Ontario": ["Niagara Peninsula VQA"],
+          "British Columbia": ["Okanagan Valley VQA"]
+        },
+        "Chile": {
+          "Coquimbo": ["Elqui Valley DO", "Limarí Valley DO"],
+          "Aconcagua": ["Aconcagua Valley DO", "Casablanca Valley DO", "San Antonio Valley DO", "Leyda Valley DO"],
+          "Central Valley": ["Maipo Valley DO", "Cachapoal Valley DO", "Colchagua Valley DO", "Curicó Valley DO", "Maule Valley DO"],
+          "Southern Region": ["Itata Valley DO", "Bío Bío Valley DO", "Malleco DO"]
+        },
+        "Argentina": {
+          "Salta": ["Cafayate IG"],
+          "San Juan": ["San Juan IG"],
+          "Mendoza": ["Mendoza IG", "Uco Valley IG", "Gualtallary IG", "Luján de Cuyo DOC", "Maipú IG", "San Rafael DOC"],
+          "Patagonia": ["Río Negro IG", "Neuquén IG"]
+        },
+        "South Africa": {
+          "Coastal Region": ["Stellenbosch WO", "Paarl WO", "Franschhoek WO", "Swartland WO", "Constantia WO", "Darling WO", "Durbanville WO"],
+          "Cape South Coast": ["Walker Bay WO", "Hemel-en-Aarde Valley WO", "Elgin WO", "Elim WO"],
+          "Breede River Valley": ["Robertson WO", "Worcester WO"]
+        },
+        "Australia": {
+          "South Australia": ["Barossa Valley GI", "Eden Valley GI", "Clare Valley GI", "Adelaide Hills GI", "McLaren Vale GI", "Coonawarra GI", "Riverland GI"],
+          "Victoria": ["Yarra Valley GI", "Mornington Peninsula GI", "Geelong GI", "Heathcote GI", "Rutherglen GI"],
+          "New South Wales": ["Hunter Valley GI", "Mudgee GI", "Orange GI", "Riverina GI"],
+          "Western Australia": ["Margaret River GI", "Great Southern GI"],
+          "Tasmania": ["Tasmania GI"]
+        },
+        "New Zealand": {
+          "North Island": ["Auckland GI", "Gisborne GI", "Hawke's Bay GI", "Wairarapa GI", "Martinborough GI"],
+          "South Island": ["Marlborough GI", "Nelson GI", "North Canterbury GI", "Central Otago GI"]
+        },
+        "England": {
+          "South East England": ["Sussex PDO", "English Sparkling Wine PDO"]
+        },
+        "Japan": {
+          "Yamanashi": ["Yamanashi GI"],
+          "Nagano": ["Nagano GI"],
+          "Hokkaido": ["Hokkaido GI"],
+          "Yamagata": ["Yamagata GI"]
+        }
+      };
 
       const WSET_GRAPES = [
         "Chardonnay", "Sauvignon Blanc", "Riesling", "Chenin Blanc", "Pinot Gris / Pinot Grigio",
@@ -1135,7 +1224,6 @@
       function getComboOptions(key) {
         const c = (state.country || "").trim();
         const r = (state.region || "").trim();
-        const sub = (state.subRegion || "").trim();
 
         if (key === "country") return Object.keys(WSET_GEO);
         if (key === "region") {
@@ -1161,12 +1249,27 @@
           return Array.from(new Set(all));
         }
         if (key === "appellation") {
-          const hints = [c, r, sub].filter(Boolean).map(x => x.toLowerCase());
-          const savedAocs = savedNotes.map(n => (n.appellation || "").trim()).filter(Boolean);
-          const merged = Array.from(new Set([...WSET_APPELLATIONS, ...savedAocs]));
-          if (!hints.length) return merged;
-          const matching = merged.filter(aoc => hints.some(h => aoc.toLowerCase().includes(h)));
-          return matching.length ? matching : merged;
+          let preset = [];
+          if (c && WSET_AOC_MAP[c] && r && WSET_AOC_MAP[c][r]) {
+            preset = WSET_AOC_MAP[c][r].slice();
+          } else if (c && WSET_AOC_MAP[c]) {
+            Object.values(WSET_AOC_MAP[c]).forEach(list => preset.push(...list));
+          } else if (r) {
+            Object.values(WSET_AOC_MAP).forEach(regMap => {
+              if (regMap[r]) preset.push(...regMap[r]);
+            });
+          } else {
+            Object.values(WSET_AOC_MAP).forEach(regMap => {
+              Object.values(regMap).forEach(list => preset.push(...list));
+            });
+          }
+
+          const savedAocs = savedNotes
+            .filter(n => (!c || (n.country || "").trim() === c) && (!r || (n.region || "").trim() === r))
+            .map(n => (n.appellation || "").trim())
+            .filter(Boolean);
+
+          return Array.from(new Set([...preset, ...savedAocs]));
         }
         if (key === "grapeVariety") {
           const savedGrapes = savedNotes.map(n => (n.grapeVariety || "").trim()).filter(Boolean);
