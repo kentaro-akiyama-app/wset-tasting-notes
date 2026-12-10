@@ -20,6 +20,9 @@
       --primary-hover: #471837;
       --success: #067647;
       --success-soft: #ecfdf3;
+      --warn: #b54708;
+      --warn-soft: #fffaeb;
+      --warn-border: #fedf89;
       --danger: #b42318;
       --danger-soft: #fef3f2;
       --radius: 10px;
@@ -87,6 +90,8 @@
     .btn:hover { background: var(--surface-alt); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .btn-accent:hover { background: #eddbe7; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-danger { color: var(--danger); border-color: #fecdca; background: var(--danger-soft); }
 
@@ -296,6 +301,7 @@
       z-index: 200;
       padding: 14px;
     }
+    #validate-modal { z-index: 220; }
     .modal {
       background: var(--surface);
       border-radius: 12px;
@@ -339,6 +345,62 @@
       background: var(--primary-soft);
       color: var(--primary);
       margin-right: 4px;
+    }
+
+    /* Validation Modal Styles */
+    .val-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .val-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .val-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .val-pill.ok { background: var(--success-soft); color: var(--success); border: 1px solid #abefc6; }
+    .val-pill.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecdca; }
+    .val-pill.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .val-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .val-item {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .val-item.error { background: var(--danger-soft); border-color: #fecdca; color: #7a271a; }
+    .val-item.warn { background: var(--warn-soft); border-color: var(--warn-border); color: #7a2e0e; }
+    .val-item.ok { background: var(--success-soft); border-color: #abefc6; color: var(--success); }
+    .val-item-head { font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+    .val-tag {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+    .val-item.error .val-tag { background: #fee4e2; color: var(--danger); }
+    .val-item.warn .val-tag { background: #fef0c7; color: var(--warn); }
+    .prompt-textarea {
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: #fafbfc;
     }
   </style>
 </head>
@@ -634,6 +696,7 @@
         <div id="preview-box" class="preview-box"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
           <button type="button" class="btn btn-primary" data-action="copy-note">Copy Note</button>
+          <button type="button" class="btn btn-accent" data-action="validate-current">Validate / AI Prompt</button>
           <button type="button" class="btn" data-action="save-note">Save to Cloud</button>
           <button type="button" class="btn" data-action="sync-now">Sync Now</button>
         </div>
@@ -723,7 +786,8 @@
         <div id="history-detail-pane" class="hidden" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
             <strong id="history-detail-title" style="color:var(--primary);font-size:14px;"></strong>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-sm btn-accent" data-action="validate-detail">Validate / AI Prompt</button>
               <button type="button" class="btn btn-sm" data-action="toggle-detail-fmt" id="btn-detail-fmt">Prose View</button>
               <button type="button" class="btn btn-sm btn-primary" data-action="copy-detail">Copy</button>
               <button type="button" class="btn btn-sm" data-action="load-detail">Load to Editor</button>
@@ -734,6 +798,39 @@
         </div>
 
         <div id="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Validate & AI Review Prompt Modal (Option B) -->
+  <div id="validate-modal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>SAT Logic Check &amp; AI Review Prompt</h3>
+          <div id="validate-target-title" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-sm" data-action="close-validate">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="val-section-title">
+          <span>1. SAT内部 論理矛盾・入力漏れチェック（ルールベース）</span>
+        </div>
+        <div id="val-summary-bar" class="val-summary-bar"></div>
+        <div id="val-results-list" class="val-list"></div>
+
+        <div class="val-section-title">
+          <span>2. AI添削用プロンプト（日本語解説 ＋ 英語WSET L4修正案）</span>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-copy-ai-prompt" data-action="copy-ai-prompt">Copy Prompt</button>
+        </div>
+        <div class="hint" style="margin-bottom:8px;">
+          このままコピーしてAIチャットに貼り付けてください（送信前にこの欄で条件や補足を直接書き足すことも可能です）。
+        </div>
+        <textarea id="ai-prompt-output" class="prompt-textarea"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-validate">Close</button>
+        <button type="button" class="btn btn-primary" data-action="copy-ai-prompt">Copy Prompt</button>
       </div>
     </div>
   </div>
@@ -877,38 +974,30 @@
       };
 
       const WSET_APPELLATIONS = [
-        // France - Bordeaux
         "Bordeaux AC", "Bordeaux Supérieur AC", "Médoc AC", "Haut-Médoc AC",
         "Saint-Estèphe AC", "Pauillac AC", "Saint-Julien AC", "Margaux AC",
         "Pessac-Léognan AC", "Graves AC", "Sauternes AC", "Barsac AC",
         "Saint-Émilion Grand Cru AC", "Pomerol AC",
-        // France - Burgundy & Beaujolais
         "Bourgogne AC", "Chablis AC", "Chablis Premier Cru AC", "Chablis Grand Cru AC",
         "Petit Chablis AC", "Gevrey-Chambertin AC", "Vosne-Romanée AC", "Nuits-Saint-Georges AC",
         "Meursault AC", "Puligny-Montrachet AC", "Chassagne-Montrachet AC", "Pommard AC",
         "Mercurey AC", "Pouilly-Fuissé AC", "Beaujolais-Villages AC", "Moulin-à-Vent AC",
-        // France - Champagne, Alsace, Loire, Rhône, etc.
         "Champagne AOC", "Alsace AOC", "Alsace Grand Cru AOC",
         "Sancerre AOC", "Pouilly-Fumé AOC", "Vouvray AOC", "Muscadet Sèvre et Maine AOC",
         "Côte-Rôtie AOC", "Hermitage AOC", "Crozes-Hermitage AOC", "Cornas AOC",
         "Châteauneuf-du-Pape AOC", "Gigondas AOC", "Côtes du Rhône Villages AOC",
         "Bandol AOC", "Cahors AOC", "Madiran AOC", "Jurançon AOC", "Banyuls AOC",
-        // Italy
         "Barolo DOCG", "Barbaresco DOCG", "Gavi DOCG", "Asti DOCG",
         "Chianti Classico DOCG", "Brunello di Montalcino DOCG", "Vino Nobile di Montepulciano DOCG",
         "Bolgheri DOC", "Amarone della Valpolicella DOCG", "Valpolicella Ripasso DOC",
         "Soave Classico DOC", "Prosecco DOC", "Prosecco Superiore DOCG",
         "Franciacorta DOCG", "Etna DOC", "Taurasi DOCG", "Fiano di Avellino DOCG",
-        // Spain
         "Rioja DOCa", "Ribera del Duero DO", "Rueda DO", "Toro DO",
         "Rías Baixas DO", "Priorat DOCa", "Cava DO",
         "Jerez-Xérès-Sherry DO", "Manzanilla-Sanlúcar de Barrameda DO", "Montilla-Moriles DO",
-        // Germany & Austria
         "Mosel Qualitätswein", "Rheingau Qualitätswein", "Rheinhessen Qualitätswein", "Pfalz Qualitätswein",
         "Wachau DAC", "Kremstal DAC", "Kamptal DAC", "Burgenland", "Tokaj",
-        // Portugal
         "Douro DOC", "Port DOC (Ruby / Tawny / Vintage)", "Vinho Verde DOC", "Dão DOC", "Bairrada DOC", "Madeira DOC",
-        // New World & Others
         "Napa Valley AVA", "Sonoma Coast AVA", "Willamette Valley AVA", "Columbia Valley AVA",
         "Maipo Valley DO", "Colchagua Valley DO", "Casablanca Valley DO",
         "Mendoza (IG / GI)", "Uco Valley (IG)",
@@ -1055,6 +1144,46 @@
           red: ["high tannins, acidity, sugar & alcohol (e.g. Vintage Port)", "already matured in wood (Tawny) — ready to drink", "will shed tannin and gain tertiary complexity"]
         }
       };
+
+      const BLIC_NEGATIVE_CHIPS = [
+        "lacks concentration on mid-palate",
+        "simple primary profile",
+        "tannins slightly dry / astringent",
+        "coarse mousse detracts from balance",
+        "spirit feels slightly fiery",
+        "spirit protrudes on finish"
+      ];
+
+      const AGEING_PRO_CHIPS = [
+        "high acidity supports ageing",
+        "will develop honey/nutty/petrol tertiary notes",
+        "high acidity & concentration allow short ageing",
+        "high ripe tannins & high acidity",
+        "concentrated fruit core to outlast tannins",
+        "will develop savoury/tertiary complexity",
+        "will develop toasted/nutty/honey tertiary notes",
+        "high acidity & concentration allow ageing",
+        "tannins & acidity support bottle ageing",
+        "high acidity, sugar & alcohol ensure longevity",
+        "high tannins, acidity, sugar & alcohol (e.g. Vintage Port)",
+        "will shed tannin and gain tertiary complexity"
+      ];
+
+      const AGEING_CON_CHIPS = [
+        "intended for youthful primary fruit",
+        "intended for fresh youthful fruit",
+        "lacks structure for extended ageing",
+        "soft tannins — drink now",
+        "fruit fading faster than structure",
+        "already fully developed",
+        "best enjoyed for youthful freshness",
+        "best enjoyed for youthful red fruit",
+        "best enjoyed youthful",
+        "already oxidatively stabilised — no further bottle benefit",
+        "biological style (Fino/Manzanilla) — drink fresh",
+        "best enjoyed fresh for primary fruit",
+        "already matured in wood (Tawny) — ready to drink"
+      ];
 
       function createDefaultState() {
         return {
@@ -1216,6 +1345,8 @@
         const hasTannin = isD5Red ? !excludeTannin : (safeWt === "red" || Boolean(includeTannin));
         const sweetKey = safeCat === "still" ? (safeWt === "white" ? "still_white" : "still_other") : safeCat;
         return {
+          safeCat,
+          safeWt,
           hasTannin,
           isD5Red,
           hasMousse: safeCat === "sparkling",
@@ -1360,6 +1491,300 @@
           ageAll ? `• Ageing justification: ${ageAll}` : null
         ].filter(x => x !== null);
         return out.join("\n");
+      }
+
+      /* ===== Option B: SAT Internal Logic Validator & AI Review Prompt ===== */
+      function validateSatNote(rawS) {
+        const s = normalizeNote(rawS);
+        const r = getRules(s.category, s.wineType, s.includeTannin, s.excludeTannin);
+        const issues = [];
+        const add = (severity, area, title, detail) => issues.push({ severity, area, title, detail });
+
+        // 1. Condition vs Quality
+        if (s.condition === "unclean" && s.quality !== "faulty") {
+          add("error", "Nose / Quality", "ConditionとQualityの矛盾",
+            `NoseのConditionが「unclean」ですが、Qualityが「${s.quality}」になっています。欠陥がある場合は通常「faulty」とします。`);
+        }
+        if (s.quality === "faulty" && s.condition === "clean") {
+          add("error", "Nose / Quality", "QualityとConditionの矛盾",
+            "Qualityが「faulty」ですが、Conditionが「clean」のままです。欠陥の内容に応じてConditionや自由記述を見直してください。");
+        }
+        if (s.condition === "unclean" && !(s.noseFree || "").trim() && !(s.blicFree || "").trim()) {
+          add("warn", "Nose / BLIC", "欠陥内容の記述不足",
+            "Conditionが「unclean」ですが、具体的な欠陥要因（TCA, VA, Brett, oxidation等）の自由記述が見当たりません。");
+        }
+
+        // 2. Development vs Tertiary descriptors & Colour
+        const tertiaryVocab = (DESCRIPTORS[r.safeWt] && DESCRIPTORS[r.safeWt].tertiary) || [];
+        const pickedTertiary = Array.from(new Set(
+          [...(s.noseChips || []), ...(s.palateChips || [])].filter(c => tertiaryVocab.includes(c))
+        ));
+        if (s.development === "youthful" && pickedTertiary.length > 0) {
+          add("error", "Development", "Youthfulと三次アロマの矛盾",
+            `Developmentが「youthful」ですが、三次（Tertiary）語彙（${pickedTertiary.join(", ")}）が選択されています。通常は「developing」以上にします。`);
+        }
+        if (
+          (s.development === "fully developed" || s.development === "tired / past its best") &&
+          pickedTertiary.length === 0 && !(s.noseFree || "").trim() && !(s.palateFree || "").trim()
+        ) {
+          add("warn", "Development", "熟成段階に対する三次アロマの記述不足",
+            `Developmentが「${s.development}」ですが、三次（Tertiary）語彙が選択されていません。熟成由来の根拠を追記してください。`);
+        }
+        if (r.safeWt === "red" && s.colour === "purple" && (s.development === "fully developed" || s.development === "tired / past its best")) {
+          add("error", "Appearance / Development", "外観（purple）と熟成度の矛盾",
+            `外観が若い赤ワイン特有の「purple」ですが、Developmentが「${s.development}」になっています。`);
+        }
+        if (
+          ((r.safeWt === "white" && (s.colour === "amber" || s.colour === "brown")) ||
+           (r.safeWt === "red" && (s.colour === "tawny" || s.colour === "brown"))) &&
+          s.development === "youthful"
+        ) {
+          add("warn", "Appearance / Development", "濃い熟成色調とYouthfulの整合性確認",
+            `外観が「${s.colour}」ですが、Developmentが「youthful」です。スキンコンタクトや意図的な酸化・酒精強化スタイルでない場合は見直してください。`);
+        }
+
+        // 3. Sweetness vs Ageing justification
+        if (s.sweetness === "dry" && (s.ageingReasons || []).includes("residual sugar aids longevity")) {
+          add("error", "Sweetness / Ageing", "Dryと残糖による熟成根拠の矛盾",
+            "Sweetnessが「dry」ですが、Ageing Justificationに「residual sugar aids longevity」が選択されています。");
+        }
+
+        // 4. Acidity vs BLIC / Ageing claims
+        const highAcidKeywords = ["high acidity", "crisp acidity", "vibrant acidity"];
+        const allJustifications = [...(s.blic || []), ...(s.ageingReasons || [])];
+        const matchedAcidClaims = allJustifications.filter(txt =>
+          highAcidKeywords.some(kw => txt.toLowerCase().includes(kw))
+        );
+        if ((s.acidity === "low" || s.acidity === "medium(-)") && matchedAcidClaims.length > 0) {
+          add("error", "Acidity / Conclusions", "酸度評価と根拠チップの矛盾",
+            `Acidityが「${s.acidity}」ですが、根拠として「${matchedAcidClaims.join(" / ")}」が選ばれています。`);
+        }
+
+        // 5. Tannin level & nature
+        if (r.hasTannin) {
+          const tn = s.tanninNature || [];
+          if (tn.includes("ripe") && tn.includes("unripe")) {
+            add("error", "Tannin", "Tannin Natureの矛盾",
+              "Tannin Natureに「ripe」と「unripe」が同時に選択されています。");
+          }
+          if ((s.tannin === "low" || s.tannin === "medium(-)") && (s.ageingReasons || []).includes("high ripe tannins & high acidity")) {
+            add("error", "Tannin / Ageing", "低タンニンと熟成根拠の矛盾",
+              `Tanninが「${s.tannin}」ですが、Ageing Justificationに「high ripe tannins & high acidity」が選択されています。`);
+          }
+          if (s.tannin === "high" && (s.ageingReasons || []).includes("soft tannins — drink now")) {
+            add("error", "Tannin / Ageing", "高タンニンと熟成根拠の矛盾",
+              "Tanninが「high」ですが、Ageing Justificationに「soft tannins — drink now」が選択されています。");
+          }
+          if (tn.length === 0) {
+            add("warn", "Tannin", "Tannin Nature（質感）の未選択",
+              "WSET Diplomaではタンニン量だけでなく質感（ripe, fine-grained, grippy等）の記述が重要です。");
+          }
+        }
+
+        // 6. Quality vs Finish & BLIC
+        if ((s.quality === "very good" || s.quality === "outstanding") && (s.finish === "short" || s.finish === "medium(-)")) {
+          add("error", "Finish / Quality", "高品質評価と短い余韻の矛盾",
+            `Qualityが「${s.quality}」ですが、Finishが「${s.finish}」です。BLICのLength（余韻）の要件と矛盾します。`);
+        }
+        if (s.quality === "outstanding" && s.finish === "medium") {
+          add("warn", "Finish / Quality", "Outstanding評価に対する余韻の長さ",
+            "Qualityが「outstanding」ですが、Finishが「medium」です。通常Outstandingにはmedium(+)〜longの余韻が求められます。");
+        }
+        const pickedNegBlic = (s.blic || []).filter(c => BLIC_NEGATIVE_CHIPS.includes(c));
+        if ((s.quality === "very good" || s.quality === "outstanding") && pickedNegBlic.length > 0) {
+          add("warn", "BLIC / Quality", "高品質評価とネガティブBLIC記述の整合性",
+            `Qualityが「${s.quality}」ですが、欠点を示すチップ（${pickedNegBlic.join(", ")}）が選択されています。評価を下げるか、それを補う強みを明記してください。`);
+        }
+        if ((s.quality === "poor" || s.quality === "acceptable") && s.finish === "long" && s.flavourIntensity === "pronounced") {
+          add("warn", "BLIC / Quality", "低品質評価と高強度・長余韻のギャップ",
+            `Qualityが「${s.quality}」ですが、Flavour Intensityがpronounced・Finishがlongです。バランス崩壊などの明確な減点理由をBLIC欄に明記してください。`);
+        }
+        if ((s.blic || []).length === 0 && !(s.blicFree || "").trim()) {
+          add("warn", "Conclusions", "BLIC根拠の未記入",
+            "Quality Levelを裏付けるBLIC（Balance, Length, Intensity, Complexity）の根拠が空です。");
+        }
+
+        // 7. Development & Readiness / Ageing consistency
+        if (s.development === "tired / past its best" && (s.ageing === "too young" || s.ageing === "can drink now, but has potential for ageing")) {
+          add("error", "Development / Ageing", "Tired状態と熟成可能判定の矛盾",
+            `Developmentが「tired / past its best」ですが、Readinessが「${s.ageing}」になっています。通常は「too old」または「drink now: not suitable for ageing」です。`);
+        }
+        if (s.ageing === "too old" && s.development === "youthful") {
+          add("error", "Development / Ageing", "Too oldとYouthfulの矛盾",
+            "Readinessが「too old」ですが、Developmentが「youthful」です。");
+        }
+        if (s.ageing === "too young" && (s.development === "fully developed" || s.development === "tired / past its best")) {
+          add("error", "Development / Ageing", "Too youngと熟成済み判定の矛盾",
+            `Readinessが「too young」ですが、Developmentが「${s.development}」になっています。`);
+        }
+        const pickedAgePro = (s.ageingReasons || []).filter(c => AGEING_PRO_CHIPS.includes(c));
+        const pickedAgeCon = (s.ageingReasons || []).filter(c => AGEING_CON_CHIPS.includes(c));
+        if (s.ageing === "drink now: not suitable for ageing" && pickedAgePro.length > 0) {
+          add("error", "Ageing", "熟成不可判定と熟成肯定根拠の矛盾",
+            `Readinessが「drink now: not suitable for ageing」ですが、熟成可能を示す根拠（${pickedAgePro.join(", ")}）が選択されています。`);
+        }
+        if ((s.ageing === "can drink now, but has potential for ageing" || s.ageing === "too young") && pickedAgeCon.length > 0) {
+          add("error", "Ageing", "熟成可能判定と熟成否定根拠の矛盾",
+            `Readinessが「${s.ageing}」ですが、早飲み・熟成不要を示す根拠（${pickedAgeCon.join(", ")}）が選択されています。`);
+        }
+        if ((s.ageingReasons || []).length === 0 && !(s.ageingFree || "").trim()) {
+          add("warn", "Conclusions", "熟成ポテンシャル根拠の未記入",
+            "Level of Readinessを裏付ける理由（酸・タンニン・果実凝縮度・糖度など）が未記入です。");
+        }
+
+        // 8. Nose & Palate completeness & intensity divergence
+        if ((s.noseChips || []).length === 0 && !(s.noseFree || "").trim()) {
+          add("warn", "Nose", "アロマ特性の未記入", "NoseのAroma Characteristicsが空です。");
+        }
+        if ((s.palateChips || []).length === 0 && !(s.palateFree || "").trim()) {
+          add("warn", "Palate", "フレーバー特性の未記入", "PalateのFlavour Characteristicsが空です。");
+        }
+        const intensityOrder = SCALES.noseIntensity;
+        const nIdx = intensityOrder.indexOf(s.noseIntensity);
+        const fIdx = intensityOrder.indexOf(s.flavourIntensity);
+        if (nIdx >= 0 && fIdx >= 0 && Math.abs(nIdx - fIdx) >= 3) {
+          add("warn", "Nose / Palate", "香りと味わいの強度の大きな乖離",
+            `Nose Intensity（${s.noseIntensity}）とFlavour Intensity（${s.flavourIntensity}）が3段階以上離れています。温度や閉じている状態など意図的な評価か確認してください。`);
+        }
+
+        // 9. Sparkling D4 Mousse consistency
+        if (r.hasMousse) {
+          const mn = s.mousseNature || [];
+          if (s.mousse === "aggressive" && mn.includes("soft & integrated")) {
+            add("error", "Mousse", "MousseとTextureの矛盾",
+              "Mousseが「aggressive」ですが、Mousse Textureに「soft & integrated」が選択されています。");
+          }
+          if (s.mousse === "delicate" && mn.includes("coarse bubbles")) {
+            add("warn", "Mousse", "Delicate MousseとCoarse Bubblesの整合性確認",
+              "Mousseが「delicate」ですが、Mousse Textureに「coarse bubbles」が選択されています。");
+          }
+        }
+
+        // 10. Metadata hint for AI style validation
+        if (!(s.grapeVariety || "").trim() && !(s.region || "").trim() && !(s.appellation || "").trim()) {
+          add("warn", "Metadata", "品種・産地が未入力",
+            "Grape Variety・Region・Appellationがすべて空です。AI添削で品種・産地とのスタイル妥当性を検証するには、いずれかを入力することを推奨します。");
+        }
+
+        return issues;
+      }
+
+      function buildAiReviewPrompt(rawS, issues) {
+        const s = normalizeNote(rawS);
+        const noteText = generateNote(s, "structured");
+        const alertLines = issues.length
+          ? issues.map((it, idx) =>
+              `${idx + 1}. [${it.severity === "error" ? "LOGIC ERROR" : "WARNING"}] (${it.area}) ${it.title}: ${it.detail}`
+            ).join("\n")
+          : "なし（SAT内部の機械的な論理矛盾・入力漏れは未検出）";
+
+        return [
+          "あなたはWSET Level 4 Diplomaの厳格な採点官（Examiner）兼テイスティングコーチです。",
+          "以下のSATテイスティングノートをDiploma合格基準で厳格に検証・添削してください。",
+          "お世辞や過度な配慮は不要です。減点対象・論理の甘さ・品種や産地の典型性とのズレを率直かつ具体的に指摘してください。",
+          "",
+          "【出力ルール】",
+          "- 解説・指摘・改善アクションはすべて「日本語」で出力すること。",
+          "- WSET Level 4基準の修正版SATノートおよび推奨表現は「英語」で出力すること。",
+          "",
+          "【対象ワインとSATノート】",
+          "```text",
+          noteText,
+          "```",
+          "",
+          "【アプリ側ルールベースチェックの事前検出結果】",
+          alertLines,
+          "",
+          "【必ず評価してほしい5項目】",
+          "1. 品種・産地・スタイルとの整合性検証",
+          "   - 記載された品種・産地・AOC・ヴィンテージに対し、外観・構造（甘味/酸/タンニン/アルコール/ボディ）・アロマ・熟成段階が妥当かを判定してください。",
+          "   - 典型から外れる要素がある場合、「産地や醸造スタイル上あり得るバリエーション」なのか「テイスティング評価ミス・記述漏れ」なのかを切り分けて指摘してください。",
+          "2. SAT内部の論理整合性とBLIC厳格採点",
+          "   - アプリ事前検出のアラートおよび自由記述欄を含め、Appearance / Nose / Palate / Conclusions（BLICとReadiness）の間に論理の飛躍や根拠不足がないか検証してください。",
+          "3. WSET Level 4 英語表現・語彙の精密化",
+          "   - Diploma採点基準に照らして不足している重要要素（例：タンニンの質感、アロマの層、BLICの因果関係など）や、より的確な英語表現への置き換えを提示してください。",
+          "4. WSET Level 4 修正版SATノート（英語）",
+          "   - 上記の指摘を反映した、試験提出レベルの英語SATノート（Structured形式）を提示してください。",
+          "5. 次回テイスティングに向けた改善アクション（最大3点）",
+          "   - 優先度の高い具体的改善点を3つ以内でまとめてください。"
+        ].join("\n");
+      }
+
+      function openValidateModal(targetNote) {
+        const s = normalizeNote(targetNote);
+        const issues = validateSatNote(s);
+        const errors = issues.filter(i => i.severity === "error");
+        const warns = issues.filter(i => i.severity === "warn");
+
+        const title = s.wineName || s.appellation || "Untitled Wine";
+        const sub = [s.country, s.region, s.grapeVariety, s.vintage].filter(Boolean).join(" / ");
+        document.getElementById("validate-target-title").textContent = sub ? `${title} — ${sub}` : title;
+
+        const summaryBar = document.getElementById("val-summary-bar");
+        if (!issues.length) {
+          summaryBar.innerHTML = `<span class="val-pill ok">✓ Logic Error: 0 / Warning: 0 — SAT内部矛盾は検出されませんでした</span>`;
+        } else {
+          summaryBar.innerHTML = [
+            errors.length
+              ? `<span class="val-pill error">Logic Error: ${errors.length}</span>`
+              : `<span class="val-pill ok">Logic Error: 0</span>`,
+            warns.length
+              ? `<span class="val-pill warn">Check / Warning: ${warns.length}</span>`
+              : `<span class="val-pill ok">Warning: 0</span>`
+          ].join("");
+        }
+
+        const listEl = document.getElementById("val-results-list");
+        if (!issues.length) {
+          listEl.innerHTML = `<div class="val-item ok">ルールベースのSAT内部矛盾・入力漏れはありません。下のAI添削用プロンプトを使って、品種・産地とのスタイル妥当性やBLIC表現の精度を検証してください。</div>`;
+        } else {
+          listEl.innerHTML = issues.map(it => `
+            <div class="val-item ${it.severity}">
+              <div class="val-item-head">
+                <span class="val-tag">${it.severity === "error" ? "Error" : "Warn"}</span>
+                <span>[${escapeHtml(it.area)}] ${escapeHtml(it.title)}</span>
+              </div>
+              <div>${escapeHtml(it.detail)}</div>
+            </div>
+          `).join("");
+        }
+
+        document.getElementById("ai-prompt-output").value = buildAiReviewPrompt(s, issues);
+        document.getElementById("validate-modal").classList.remove("hidden");
+      }
+
+      function copyTextWithFeedback(text, btnEl, successMsg) {
+        const onSuccess = () => {
+          if (btnEl) {
+            const orig = btnEl.textContent;
+            btnEl.textContent = "Copied!";
+            setTimeout(() => { btnEl.textContent = orig; }, 1400);
+          } else {
+            alert(successMsg || "Copied to clipboard!");
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (e) {
+          alert("コピーに失敗しました。テキスト欄を手動で選択してコピーしてください。");
+        } finally {
+          document.body.removeChild(ta);
+        }
       }
 
       function renderAll() {
@@ -1731,6 +2156,24 @@
         if (!btn) return;
 
         const action = btn.dataset.action;
+        if (action === "validate-current") {
+          openValidateModal(state);
+          return;
+        }
+        if (action === "validate-detail") {
+          const found = savedNotes.find(n => n.id === activeDetailNoteId);
+          if (found) openValidateModal(found);
+          return;
+        }
+        if (action === "close-validate") {
+          document.getElementById("validate-modal").classList.add("hidden");
+          return;
+        }
+        if (action === "copy-ai-prompt") {
+          const text = document.getElementById("ai-prompt-output").value;
+          copyTextWithFeedback(text, btn, "AI review prompt copied!");
+          return;
+        }
         if (action === "open-sync") {
           document.getElementById("input-gas-url").value = (cloudConfig && cloudConfig.url) || "";
           document.getElementById("input-gas-pass").value = (cloudConfig && cloudConfig.passcode) || "";
@@ -1793,7 +2236,7 @@
         }
         if (action === "copy-detail") {
           const text = document.getElementById("history-detail-text").textContent;
-          navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
+          copyTextWithFeedback(text, btn, "Copied to clipboard!");
           return;
         }
         if (action === "load-detail") {
@@ -1828,7 +2271,7 @@
         }
         if (action === "copy-note") {
           const text = generateNote(state, previewFormat);
-          navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
+          copyTextWithFeedback(text, btn, "Copied to clipboard!");
           return;
         }
         if (action === "save-note") { saveCurrentNote(); return; }
